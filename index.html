@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日常英語口語實戰營｜互動式學習課程</title>
+    <!-- 引入 Google Fonts: Inter 與 Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- 引入 Font Awesome 圖示 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script>
+        tailwind.config = {
+            theme: { extend: {
+                fontFamily: { sans: ['Inter','Noto Sans TC','sans-serif'], display: ['Bricolage Grotesque','Noto Sans TC','sans-serif'] },
+                boxShadow: { '2xs': '0 1px 0 rgb(15 23 42 / .05)', xs: '0 1px 2px rgb(15 23 42 / .07)' },
+                borderRadius: { xs: '4px' },
+                backdropBlur: { xs: '2px' },
+                scale: { '98': '0.98' },
+                colors: {
+                    cream: { 50:'#F8F9FC', 100:'#EEF0F8', 200:'#DDE1EE' },
+                    sage: { 50:'#F1F2FD', 100:'#E0E3FA', 200:'#C3C8F3', 500:'#4F5BD5', 600:'#3F4BB8', 700:'#2F3892' },
+                    warm: { 100:'#FDEBE4', 200:'#FAD0C2', 500:'#D9480F', 600:'#B83A0A' }
+                }
+            } }
+        }
+    </script>
+    <style>
+        body { background:#F4F6FB; color:#1E293B; overflow-x:hidden; -webkit-tap-highlight-color:transparent; }
+        button { touch-action:manipulation; }
+        :focus-visible { outline:2px solid #3F4BB8; outline-offset:2px; }
+        .focus\:outline-hidden:focus { outline:2px solid transparent; outline-offset:2px; }
+        .ipa { font-family:'Noto Sans','Inter',sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display:none; }
+        .no-scrollbar { -ms-overflow-style:none; scrollbar-width:none; }
+        @keyframes pulse-ring {
+            0% { transform:scale(.95); box-shadow:0 0 0 0 rgba(239,68,68,.65); }
+            70% { transform:scale(1); box-shadow:0 0 0 10px rgba(239,68,68,0); }
+            100% { transform:scale(.95); box-shadow:0 0 0 0 rgba(239,68,68,0); }
+        }
+        .recording-pulse { animation:pulse-ring 1.5s infinite; }
+        @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; } }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-warm-200 selection:text-slate-900">
+
+    <!-- 精簡頂部導覽列（手機單行省空間設計） -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-cream-200 shadow-2xs">
+        <div class="max-w-4xl mx-auto px-3 py-2 flex items-center justify-between gap-2">
+            <!-- 左側品牌標題（點擊可回主畫面） -->
+            <button onclick="backToMenu()" class="flex items-center gap-2 text-left min-w-0 cursor-pointer group">
+                <div class="w-8 h-8 rounded-xl bg-warm-500 text-white flex items-center justify-center shadow-xs shrink-0 group-hover:bg-warm-600 transition">
+                    <i class="fa-solid fa-comments text-sm"></i>
+                </div>
+                <div class="truncate">
+                    <h1 class="font-display text-base sm:text-lg font-bold text-sage-700 tracking-tight truncate">日常英語口語實戰營</h1>
+                </div>
+            </button>
+
+            <!-- 右側功能按鈕（精簡不遮擋視野） -->
+            <div class="flex items-center gap-1.5 shrink-0">
+                <!-- 語速切換按鈕 -->
+                <button id="speedToggleBtn" onclick="toggleSpeechRate()" class="px-2.5 py-1.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-slate-700 text-xs font-bold flex items-center gap-1 transition cursor-pointer" title="切換語音朗讀速度">
+                    <i class="fa-solid fa-gauge-high text-warm-500"></i>
+                    <span id="speedLabel">1.0x</span>
+                </button>
+
+                <!-- 收藏單字本按鈕 -->
+                <button onclick="openBookmarksModal()" class="px-2.5 py-1.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-2xs transition cursor-pointer">
+                    <i class="fa-solid fa-bookmark"></i>
+                    <span class="hidden sm:inline">重點複習本</span>
+                    <span id="bookmarkCount" class="bg-white/25 px-1.5 py-0.5 rounded-full text-[11px]">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要內容區 -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-3 py-3 sm:py-5">
+
+        <!-- 視圖 1：主畫面關卡大廳（選擇任一 Level 後自動隱藏，專注進入練習） -->
+        <section id="levelMenuSection" class="block">
+            <!-- 繼續上次進度快捷卡（有記憶紀錄時自動顯示） -->
+            <div id="resumeBannerContainer" class="mb-3"></div>
+
+            <div class="flex items-center justify-between mb-2.5 px-0.5">
+                <h2 class="text-xs sm:text-sm font-bold text-slate-600 flex items-center gap-1.5">
+                    <i class="fa-solid fa-layer-group text-warm-500"></i>
+                    請選擇練習關卡（全套 230 句）
+                </h2>
+                <span id="totalProgressLabel" class="text-xs font-bold text-sage-600 bg-sage-50 px-2.5 py-0.5 rounded-full border border-sage-100">
+                    總跟讀 0 / 230
+                </span>
+            </div>
+
+            <!-- 9 大關卡精巧雙欄卡片（手機一眼看盡，不用一直往下滑） -->
+            <div id="levelCards" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                <!-- 由 JS 動態生成 -->
+            </div>
+        </section>
+
+        <!-- 視圖 2：單一關卡專注練習區（進入 Level 後顯示，附隨時返回主畫面按鈕） -->
+        <section id="practiceSection" class="hidden">
+            <!-- 頂部返回列 + 模式切換整合列 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <button onclick="backToMenu()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-cream-100 text-slate-700 border border-cream-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-2xs transition cursor-pointer">
+                    <i class="fa-solid fa-chevron-left text-warm-500"></i>
+                    <span>返回主畫面</span>
+                </button>
+
+                <div id="activeLevelBadge" class="text-xs sm:text-sm font-extrabold text-slate-800 truncate">
+                    Level 1
+                </div>
+            </div>
+
+            <!-- 學習模式切換分頁 -->
+            <div class="bg-cream-100 p-1 rounded-2xl grid grid-cols-3 gap-1 mb-3">
+                <button onclick="switchMode('flashcards')" id="tab-flashcards" class="mode-tab py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-white text-slate-800 shadow-2xs cursor-pointer">
+                    <i class="fa-solid fa-layer-group text-warm-500"></i>
+                    <span>1. 句型學習</span>
+                </button>
+                <button onclick="switchMode('quiz')" id="tab-quiz" class="mode-tab py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900 cursor-pointer">
+                    <i class="fa-solid fa-circle-question text-sage-500"></i>
+                    <span>2. 聽力測驗</span>
+                </button>
+                <button onclick="switchMode('dialogue')" id="tab-dialogue" class="mode-tab py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900 cursor-pointer">
+                    <i class="fa-solid fa-comments text-amber-500"></i>
+                    <span>3. 情境對話</span>
+                </button>
+            </div>
+
+            <!-- 互動練習工作區 -->
+            <div id="workspace" class="min-h-[360px]">
+                <!-- 動態渲染學習卡片、測驗或對話 -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 收藏單字本彈窗 (Modal) -->
+    <div id="toast" role="status" aria-live="polite" class="fixed left-1/2 -translate-x-1/2 bottom-6 z-[60] px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold shadow-lg opacity-0 pointer-events-none transition-opacity"></div>
+    <div id="bookmarksModal" onclick="if(event.target===this)closeBookmarksModal()" role="dialog" aria-modal="true" aria-label="重點複習本" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-3">
+        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[82vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-cream-50">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-bookmark text-sage-600"></i>
+                    <h3 class="font-bold text-slate-800 text-base">我的重點複習本</h3>
+                </div>
+                <button onclick="closeBookmarksModal()" aria-label="關閉" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="bookmarksList" class="p-4 overflow-y-auto flex-1 space-y-2.5">
+                <!-- 動態渲染收藏的句子 -->
+            </div>
+            <div class="px-4 py-3 border-t border-slate-100 bg-slate-50 flex items-center justify-between gap-2">
+                <button onclick="resetAllProgress()" class="px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                    <i class="fa-solid fa-rotate-left mr-1"></i> 重置學習進度
+                </button>
+                <button onclick="closeBookmarksModal()" class="px-5 py-2 rounded-xl bg-slate-800 text-white text-xs sm:text-sm font-bold hover:bg-slate-700 cursor-pointer">關閉</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript 核心邏輯與完整 230 句課程資料庫 -->
+    <script>
+        // ==========================================
+        // 1. 完整 6 張圖片彙整詞彙資料庫（全收錄 230 句，分為 9 大漸進關卡）
+        // ==========================================
+        const CURRICULUM = [
+            {
+                id: 1,
+                levelTitle: "Level 1",
+                title: "見面寒暄與禮貌應對",
+                subtitle: "打招呼、自我介紹與基本禮儀",
+                badgeColor: "bg-warm-100 text-warm-600",
+                phrases: [
+                    { id: "1-1", en: "How are you?", phonetic: "/haʊ ɑːr juː/", zh: "你好嗎？", tip: "最經典的問候語，對方通常會回答 I'm good, thanks. 或 Not bad.。", reply: "I'm good, thank you!" },
+                    { id: "1-2", en: "How's it going?", phonetic: "/haʊz ɪt ˈɡoʊɪŋ/", zh: "最近怎麼樣？", tip: "比 How are you? 更自然口語的日常問候。", reply: "Not bad! How about you?" },
+                    { id: "1-3", en: "What's up?", phonetic: "/wʌts ʌp/", zh: "最近怎麼樣 / 有什麼事嗎？", tip: "朋友、同事之間最常說的輕鬆招呼語。", reply: "Not much, just working." },
+                    { id: "1-4", en: "What's new?", phonetic: "/wʌts nuː/", zh: "最近有什麼新鮮事？", tip: "久未見面的朋友開啟話題時使用。", reply: "Same old, same old!" },
+                    { id: "1-5", en: "Not bad.", phonetic: "/nɑːt bæd/", zh: "還不錯。", tip: "回答近況的萬用回覆，語氣輕鬆自然。", reply: "Glad to hear that!" },
+                    { id: "1-6", en: "What about you?", phonetic: "/wʌt əˈbaʊt juː/", zh: "你呢？", tip: "回答完對方的問候後，用來反問對方近況。", reply: "I'm doing great!" },
+                    { id: "1-7", en: "Nice to meet you.", phonetic: "/naɪs tuː miːt juː/", zh: "很高興認識你。", tip: "第一次見面握手或自我介紹時使用。", reply: "Nice to meet you too!" },
+                    { id: "1-8", en: "What's your name?", phonetic: "/wʌts jɔːr neɪm/", zh: "你叫什麼名字？", tip: "詢問對方名字，可回答 My name is... 或 I'm...。", reply: "I'm Alex." },
+                    { id: "1-9", en: "Who's calling?", phonetic: "/huːz ˈkɔːlɪŋ/", zh: "請問是哪一位？", tip: "接聽電話或對講機時詢問來電者身分。", reply: "This is Tom speaking." },
+                    { id: "1-10", en: "Excuse me, Sir.", phonetic: "/ɪkˈskjuːz miː sɜːr/", zh: "對不起 / 打擾一下，先生。", tip: "在公共場合借過、吸引服務生或男士注意時使用。", reply: "Yes, how can I help?" },
+                    { id: "1-11", en: "Thank you so much.", phonetic: "/ˈθæŋk juː soʊ mʌtʃ/", zh: "非常謝謝你。", tip: "表達比單純 Thank you 更真誠的感謝。", reply: "You're very welcome!" },
+                    { id: "1-12", en: "You're welcome.", phonetic: "/jʊr ˈwelkəm/", zh: "不客氣。", tip: "回應別人道謝時最標準禮貌的回答。", reply: "Thanks again!" },
+                    { id: "1-13", en: "After you.", phonetic: "/ˈæftər juː/", zh: "你先請、您先請。", tip: "進門、搭電梯或排隊禮讓對方先走時使用。", reply: "Thank you!" },
+                    { id: "1-14", en: "Allow me.", phonetic: "/əˈlaʊ miː/", zh: "讓我來（幫您）。", tip: "主動幫別人開門、提重物或倒飲料時的紳士用語。", reply: "That's very kind of you." },
+                    { id: "1-15", en: "Help yourself.", phonetic: "/help jɔːrˈself/", zh: "別客氣 / 請自便。", tip: "招呼客人吃點心、喝茶，請對方自己拿取時使用。", reply: "Thanks, looks delicious!" },
+                    { id: "1-16", en: "My bad.", phonetic: "/maɪ bæd/", zh: "我的錯、是我不對。", tip: "日常小失誤、不小心撞到人或記錯時間時的口語道歉。", reply: "No worries!" },
+                    { id: "1-17", en: "I didn't mean it.", phonetic: "/aɪ ˈdɪdnt miːn ɪt/", zh: "我不是故意的。", tip: "修正圖中時態：不小心冒犯或做錯事時向對方解釋。", reply: "It's okay, I know." },
+                    { id: "1-18", en: "Never mind.", phonetic: "/ˈnevər maɪnd/", zh: "不要緊 / 沒關係 / 算了。", tip: "安慰別人別放在心上，或不想再重複剛才的話時使用。", reply: "Alright then." },
+                    { id: "1-19", en: "See you.", phonetic: "/siː juː/", zh: "再見。", tip: "日常道別最簡潔自然的說法。", reply: "See you!" },
+                    { id: "1-20", en: "See you later.", phonetic: "/siː juː ˈleɪtər/", zh: "待會見、回頭見。", tip: "當天稍晚還會再見面，或暫時分開時使用。", reply: "Catch you later!" },
+                    { id: "1-21", en: "Catch you later.", phonetic: "/kætʃ juː ˈleɪtər/", zh: "回頭見。", tip: "比 See you later 更道地年輕的美式道別法。", reply: "See ya!" },
+                    { id: "1-22", en: "Take care.", phonetic: "/teɪk ker/", zh: "保重。", tip: "道別時叮嚀對方注意身體與安全。", reply: "You too, take care!" },
+                    { id: "1-23", en: "Keep in touch.", phonetic: "/kiːp ɪn tʌtʃ/", zh: "保持聯絡。", tip: "與朋友或同事分別時互道保持聯繫。", reply: "Definitely! Let's stay in touch." },
+                    { id: "1-24", en: "Enjoy yourself!", phonetic: "/ɪnˈdʒɔɪ jɔːrˈself/", zh: "祝你玩開心！", tip: "朋友要去旅遊、看電影或參加派對時的祝福。", reply: "Thank you, I will!" }
+                ],
+                quizzes: [
+                    { question: "朋友在路上對你說「How's it going?」，你該怎麼自然回答？", options: ["Not bad.", "After you.", "Who's calling?"], answer: 0, explanation: "How's it going? 是「最近怎麼樣？」，回答 Not bad.（還不錯）最道地！" },
+                    { question: "你幫客人拉開門，想禮貌請對方先進去，應該說什麼？", options: ["My bad.", "After you.", "Never mind."], answer: 1, explanation: "After you. 是「你先請、您先請」的禮貌說法。" },
+                    { question: "朋友要出發去度假了，你想祝他玩得開心，應該說？", options: ["Who's calling?", "I didn't mean it.", "Enjoy yourself!"], answer: 2, explanation: "Enjoy yourself! 意思是「祝你玩得開心！」。" }
+                ],
+                dialogue: {
+                    title: "實戰情境：辦公室茶水間偶遇",
+                    partnerName: "同事 Sarah",
+                    steps: [
+                        {
+                            npc: "Hey! How's it going?",
+                            npcZh: "嗨！最近怎麼樣？",
+                            choices: [
+                                { text: "Not bad. What about you?", zh: "還不錯。你呢？", correct: true, feedback: "太自然了！先回答近況再反問對方。" },
+                                { text: "Who's calling?", zh: "請問是哪一位？", correct: false, feedback: "這句是用在接電話的時候喔！" },
+                                { text: "Never mind.", zh: "沒關係 / 算了。", correct: false, feedback: "別人問你好不好時，回答 Not bad. 會更合適。" }
+                            ]
+                        },
+                        {
+                            npc: "I'm doing great! Oh, I brought some cookies. Help yourself.",
+                            npcZh: "我很好！對了，我帶了一些餅乾，別客氣請自便。",
+                            choices: [
+                                { text: "My bad.", zh: "是我的錯。", correct: false, feedback: "別人請吃餅乾不需要道歉喔！" },
+                                { text: "Thank you so much!", zh: "非常謝謝你！", correct: true, feedback: "很有禮貌的回應！" },
+                                { text: "Excuse me, Sir.", zh: "對不起，先生。", correct: false, feedback: "Sarah 是女生，而且這句是用在借過或打擾時。" }
+                            ]
+                        },
+                        {
+                            npc: "You're welcome! I have a meeting now. See you later.",
+                            npcZh: "不客氣！我現在要開會了，待會見。",
+                            choices: [
+                                { text: "Catch you later!", zh: "回頭見！", correct: true, feedback: "完美道別！你已經掌握日常寒暄禮儀了。" },
+                                { text: "What's your name?", zh: "你叫什麼名字？", correct: false, feedback: "都聊完要道別了，不用再問名字囉。" },
+                                { text: "Allow me.", zh: "讓我來。", correct: false, feedback: "道別時說 Catch you later! 或 See you! 才對喔。" }
+                            ]
+                        }
+                    ]
+                }
+            },
+            {
+                id: 2,
+                levelTitle: "Level 2",
+                title: "外出購物、交通與日常指令",
+                subtitle: "結帳、點餐、問路與生活行動",
+                badgeColor: "bg-amber-100 text-amber-700",
+                phrases: [
+                    { id: "2-1", en: "How much?", phonetic: "/haʊ mʌtʃ/", zh: "多少錢？", tip: "買東西詢價最直接實用的問句。", reply: "It's ten dollars." },
+                    { id: "2-2", en: "Is it free?", phonetic: "/ɪz ɪt friː/", zh: "這是免費的嗎？", tip: "拿試吃品、索取地圖或使用設施前詢問。", reply: "Yes, it is free." },
+                    { id: "2-3", en: "That's too much.", phonetic: "/ðæts tuː mʌtʃ/", zh: "那太多了 / 太貴了。", tip: "覺得價格太高或份量給太多時使用。", reply: "How about half?" },
+                    { id: "2-4", en: "It's a rip-off.", phonetic: "/ɪts ə ˈrɪp ɔːf/", zh: "太貴了 / 被坑了。", tip: "道地口語，表示東西貴得離譜、完全不值這個價錢。", reply: "Total rip-off!" },
+                    { id: "2-5", en: "It's worth it.", phonetic: "/ɪts wɜːrθ ɪt/", zh: "值得。", tip: "雖然花了不少錢或力氣，但覺得非常划算。", reply: "I agree!" },
+                    { id: "2-6", en: "Scan the code.", phonetic: "/skæn ðə koʊd/", zh: "掃描條碼。", tip: "行動支付結帳、點餐或集點時常見指令。", reply: "Okay, scanning now." },
+                    { id: "2-7", en: "Please sign here.", phonetic: "/pliːz saɪn hɪr/", zh: "請在這裡簽名。", tip: "刷卡結帳或簽收包裹時店員常說。", reply: "Sure, here you go." },
+                    { id: "2-8", en: "Any thing else?", phonetic: "/ˈeni θɪŋ els/", zh: "還要別的嗎？", tip: "點餐或結帳時店員詢問是否還需要其他商品。", reply: "That's all, thanks." },
+                    { id: "2-9", en: "That's all.", phonetic: "/ðæts ɔːl/", zh: "就這樣（沒有別的了）。", tip: "點餐完畢或報告結束時的簡潔收尾。", reply: "Got it, thank you." },
+                    { id: "2-10", en: "Pick one color.", phonetic: "/pɪk wʌn ˈkʌlər/", zh: "選一個顏色。", tip: "購物挑選商品款式顏色時使用。", reply: "I'll take the blue one." },
+                    { id: "2-11", en: "Is this yours?", phonetic: "/ɪz ðɪs jʊrz/", zh: "這是你的嗎？", tip: "撿到物品或確認東西主人時詢問，例如 Is it yours?。", reply: "Yes, thank you!" },
+                    { id: "2-12", en: "It's not mine.", phonetic: "/ɪts nɑːt maɪn/", zh: "那不是我的。", tip: "澄清物品不是自己的。", reply: "Oh, sorry about that." },
+                    { id: "2-13", en: "It's my bag.", phonetic: "/ɪts maɪ bæɡ/", zh: "那是我的包包。", tip: "認領或指認自己的隨身包包。", reply: "Here you are." },
+                    { id: "2-14", en: "Bring your bag.", phonetic: "/brɪŋ jɔːr bæɡ/", zh: "帶上你的包包。", tip: "出門前提醒對方記得拿包包。", reply: "Got it, let's go." },
+                    { id: "2-15", en: "The line's long.", phonetic: "/ðə laɪnz lɔːŋ/", zh: "排隊的人很多。", tip: "line's = line is，看到餐廳或櫃檯大排長龍時說。", reply: "Let's wait a bit." },
+                    { id: "2-16", en: "Wait your turn.", phonetic: "/weɪt jɔːr tɜːrn/", zh: "等輪到你。", tip: "提醒排隊守秩序，不要插隊。", reply: "Okay, sorry." },
+                    { id: "2-17", en: "Use the stairs.", phonetic: "/juːz ðə sterz/", zh: "走樓梯。", tip: "電梯維修、客滿或想運動時建議走樓梯。", reply: "Good idea." },
+                    { id: "2-18", en: "Turn left here.", phonetic: "/tɜːrn left hɪr/", zh: "在這裡左轉。", tip: "指路或搭車報路時的核心指令。", reply: "Got it, turning left." },
+                    { id: "2-19", en: "No smoking.", phonetic: "/noʊ ˈsmoʊkɪŋ/", zh: "禁止吸菸。", tip: "公共場所常見的禁菸標示與提醒。", reply: "Sorry, I'll put it out." },
+                    { id: "2-20", en: "Don't go out.", phonetic: "/doʊnt ɡoʊ aʊt/", zh: "不要出門。", tip: "外面下雨、太冷或有狀況時勸阻外出。", reply: "Okay, I'll stay home." },
+                    { id: "2-21", en: "Is it cold?", phonetic: "/ɪz ɪt koʊld/", zh: "冷嗎？", tip: "詢問天氣冷不冷或飲料冰不冰。", reply: "A little bit." },
+                    { id: "2-22", en: "I need water.", phonetic: "/aɪ niːd ˈwɔːtər/", zh: "我需要水。", tip: "口渴、運動後或吃辣時向人要水喝。", reply: "Here you go." },
+                    { id: "2-23", en: "I'm starving.", phonetic: "/aɪm ˈstɑːrvɪŋ/", zh: "我餓壞了。", tip: "比 I'm hungry 更生動，表示「餓扁了」。", reply: "Let's grab some food!" },
+                    { id: "2-24", en: "I'm on a diet.", phonetic: "/aɪm ɑːn ə ˈdaɪət/", zh: "我在節食（減肥）。", tip: "婉拒甜點、消夜或高熱量食物的最好理由。", reply: "Oh, good for you!" },
+                    { id: "2-25", en: "My treat.", phonetic: "/maɪ triːt/", zh: "我請客。", tip: "主動買單請朋友吃飯或喝飲料。", reply: "Thanks! You're the best." }
+                ],
+                quizzes: [
+                    { question: "結帳時你已經買好所有東西，店員問「Any thing else?」，你該回答？", options: ["That's all.", "I'm starving.", "Turn left here."], answer: 0, explanation: "That's all. 意思是「就這樣，沒有別的了」。" },
+                    { question: "朋友約你吃炸雞消夜，但你最近正在減肥，可以怎麼說？", options: ["Scan the code.", "I'm on a diet.", "It's a rip-off."], answer: 1, explanation: "I'm on a diet. 表示「我正在節食／控制飲食」。" },
+                    { question: "你發現這杯咖啡要價 500 元覺得被坑了，最道地的說法是？", options: ["It's worth it.", "It's a rip-off.", "Is it free?"], answer: 1, explanation: "It's a rip-off. 專門用來形容「太貴了、被敲竹槓」。" }
+                ],
+                dialogue: {
+                    title: "實戰情境：人氣咖啡廳點餐買單",
+                    partnerName: "店員 Leo",
+                    steps: [
+                        {
+                            npc: "Hi! Welcome in. The line's long today, thanks for waiting. Ready to order?",
+                            npcZh: "嗨！歡迎光臨。今天排隊的人很多，謝謝久候。準備好點餐了嗎？",
+                            choices: [
+                                { text: "Yes! I'm starving. How much is the sandwich?", zh: "好了！我餓壞了。請問三明治多少錢？", correct: true, feedback: "完美結合了 I'm starving. 和 How much?！" },
+                                { text: "Use the stairs.", zh: "走樓梯。", correct: false, feedback: "在櫃檯點餐不用走樓梯喔。" },
+                                { text: "It's not mine.", zh: "那不是我的。", correct: false, feedback: "還沒點餐，這句是用在確認物品主人的時候。" }
+                            ]
+                        },
+                        {
+                            npc: "It's six dollars. Any thing else?",
+                            npcZh: "6 美元。還要別的嗎？",
+                            choices: [
+                                { text: "No smoking.", zh: "禁止吸菸。", correct: false, feedback: "店員問還要不要點別的，這句不適合喔。" },
+                                { text: "That's all, thank you.", zh: "就這樣，謝謝你。", correct: true, feedback: "點餐收尾非常標準！" },
+                                { text: "Wait your turn.", zh: "等輪到你。", correct: false, feedback: "已經輪到你點餐了，說 That's all. 即可。" }
+                            ]
+                        },
+                        {
+                            npc: "Great! Please scan the code here to pay.",
+                            npcZh: "好的！請在這裡掃描條碼付款。",
+                            choices: [
+                                { text: "Don't go out.", zh: "不要出門。", correct: false, feedback: "句意不符喔，再試試看！" },
+                                { text: "Is this yours?", zh: "這是你的嗎？", correct: false, feedback: "條碼立牌是店家的，不用問是不是他的。" },
+                                { text: "Sure! And today is my treat.", zh: "沒問題！今天我請客。", correct: true, feedback: "帥氣買單！順利完成點餐結帳對話。" }
+                            ]
+                        }
+                    ]
+                }
+            },
+            {
+                id: 3,
+                levelTitle: "Level 3",
+                title: "回應表態與答應拒絕",
+                subtitle: "同意、決定、爽快答應與委婉拒絕",
+                badgeColor: "bg-sage-100 text-sage-700",
+                phrases: [
+                    { id: "3-1", en: "I agree.", phonetic: "/aɪ əˈɡriː/", zh: "我同意。", tip: "贊同對方的觀點或提議。", reply: "Glad we're on the same page." },
+                    { id: "3-2", en: "I think so.", phonetic: "/aɪ θɪŋk soʊ/", zh: "我也這麼想。", tip: "表達與對方有相同的想法或推測。", reply: "Right?" },
+                    { id: "3-3", en: "So do I.", phonetic: "/soʊ duː aɪ/", zh: "我也是。", tip: "對方說出肯定句（如 I like coffee.）時附和「我也是」。", reply: "Awesome!" },
+                    { id: "3-4", en: "Same here.", phonetic: "/seɪm hɪr/", zh: "我也是 / 同感。", tip: "比 So do I 更口語萬用的「我也是」，任何情況都能接。", reply: "Haha, totally!" },
+                    { id: "3-5", en: "Of course.", phonetic: "/əv kɔːrs/", zh: "當然。", tip: "肯定且理所當然的答應。", reply: "Thank you!" },
+                    { id: "3-6", en: "You bet.", phonetic: "/juː bet/", zh: "當然 / 沒問題。", tip: "道地美式口語，用來爽快答應或回應感謝（不客氣）。", reply: "Appreciate it!" },
+                    { id: "3-7", en: "No problem.", phonetic: "/noʊ ˈprɑːbləm/", zh: "沒問題。", tip: "答應請求或回應道歉時最常用的萬用句。", reply: "Thanks a lot!" },
+                    { id: "3-8", en: "You got it.", phonetic: "/juː ɡɑːt ɪt/", zh: "沒問題 / 交給我。", tip: "比 No problem 更有活力、爽快答應的說法。", reply: "You're awesome." },
+                    { id: "3-9", en: "I'm cool with that.", phonetic: "/aɪm kuːl wɪð ðæt/", zh: "我沒問題 / 我都可以。", tip: "表示對計畫、安排完全不介意、欣然接受。", reply: "Great, it's settled." },
+                    { id: "3-10", en: "Why not?", phonetic: "/waɪ nɑːt/", zh: "為什麼不呢？（好啊！）", tip: "聽到不錯的點子時，欣然接受並附和「有何不可」。", reply: "Let's do it!" },
+                    { id: "3-11", en: "Sounds good.", phonetic: "/saʊndz ɡʊd/", zh: "聽起來不錯。", tip: "贊同對方的計畫、時間或餐廳提議。", reply: "See you then!" },
+                    { id: "3-12", en: "I'm down.", phonetic: "/aɪm daʊn/", zh: "我有興趣 / 我算一份。", tip: "年輕人與朋友間超常用的「算我一個、我想參加」。", reply: "Awesome, let's go!" },
+                    { id: "3-13", en: "I'm in.", phonetic: "/aɪm ɪn/", zh: "我加入。", tip: "朋友揪團吃飯、旅遊或活動時爽快報名。", reply: "Welcome aboard!" },
+                    { id: "3-14", en: "Count me in.", phonetic: "/kaʊnt miː ɪn/", zh: "算上我。", tip: "正確說法是 Count me in.，注意是 in，不是 on。", reply: "Great, we'll save you a spot." },
+                    { id: "3-15", en: "It's up to you.", phonetic: "/ɪts ʌp tuː juː/", zh: "由你決定。", tip: "把決定權交給對方時最常說的一句話。", reply: "Okay, let's get Thai food." },
+                    { id: "3-16", en: "You're the boss.", phonetic: "/jʊr ðə bɑːs/", zh: "聽你的（你說了算）。", tip: "幽默地表示完全聽從對方的決定。", reply: "Haha, follow me!" },
+                    { id: "3-17", en: "Suit yourself.", phonetic: "/suːt jɔːrˈself/", zh: "隨你便。", tip: "語氣帶點「隨便你、高興就好」，通常在對方不聽建議時說。", reply: "Fine by me." },
+                    { id: "3-18", en: "Whatever.", phonetic: "/wʌtˈevər/", zh: "隨便啦 / 無所謂。", tip: "注意語氣！對朋友隨口說還好，對長輩或主管說會顯得不耐煩。", reply: "Okay..." },
+                    { id: "3-19", en: "It's a deal.", phonetic: "/ɪts ə diːl/", zh: "一言為定 / 成交。", tip: "雙方談妥條件或約定好事情時使用。", reply: "Deal!" },
+                    { id: "3-20", en: "Any day will do.", phonetic: "/ˈeni deɪ wɪl duː/", zh: "哪天都行。", tip: "約見面時間時，表示自己每天都有空。", reply: "How about Friday?" },
+                    { id: "3-21", en: "Not really.", phonetic: "/nɑːt ˈrɪəli/", zh: "不是 / 並不算。", tip: "委婉表達「不怎麼樣、其實沒有」，比直接說 No 禮貌許多。", reply: "Oh, I see." },
+                    { id: "3-22", en: "I'll pass.", phonetic: "/aɪl pæs/", zh: "我拒絕 / 我這次先跳過。", tip: "婉拒邀約、食物或活動時非常道地自然。", reply: "No worries, maybe next time." },
+                    { id: "3-23", en: "I decline!", phonetic: "/aɪ dɪˈklaɪn/", zh: "我拒絕！", tip: "語氣較正式且堅定地拒絕。", reply: "Understood." },
+                    { id: "3-24", en: "Over my dead body.", phonetic: "/ˈoʊvər maɪ ded ˈbɑːdi/", zh: "想都別想（除非從我屍體跨過去）。", tip: "語氣非常強烈的拒絕，常用於堅決反對或跟熟人開玩笑。", reply: "Whoa, okay, calm down!" }
+                ],
+                quizzes: [
+                    { question: "同事揪團訂下午茶，你想說「算我一份」，正確的道地英文是？", options: ["Count me in.", "I'll pass.", "Suit yourself."], answer: 0, explanation: "Count me in.（或 I'm in. / I'm down.）都是「算我一份」的正確說法！" },
+                    { question: "朋友問你週末要不要去爬山，但你太累想委婉拒絕，可以說？", options: ["You bet!", "I'll pass.", "It's a deal."], answer: 1, explanation: "I'll pass. 是道地又禮貌的「我這次先跳過／我不去了」。" },
+                    { question: "別人問你想吃什麼，你想把決定權交給對方，應該說？", options: ["Over my dead body.", "Not really.", "It's up to you."], answer: 2, explanation: "It's up to you.（由你決定）或 You're the boss.（聽你的）都很道地。" }
+                ],
+                dialogue: {
+                    title: "實戰情境：週末聚會揪團討論",
+                    partnerName: "好友 Mike",
+                    steps: [
+                        {
+                            npc: "Hey, we're going to a new ramen place tonight. Want to join?",
+                            npcZh: "嗨，我們今晚要去一家新開的拉麵店，想加入嗎？",
+                            choices: [
+                                { text: "Sounds good! Count me in.", zh: "聽起來不錯！算我一份。", correct: true, feedback: "爽快答應的標準範例！" },
+                                { text: "Over my dead body.", zh: "想都別想！", correct: false, feedback: "只是吃個拉麵不用這麼激動啦！" },
+                                { text: "Who's calling?", zh: "請問是哪一位？", correct: false, feedback: "你們正在面對面聊天喔。" }
+                            ]
+                        },
+                        {
+                            npc: "Awesome! What time works for you? Six or seven?",
+                            npcZh: "太棒了！你幾點方便？六點還是七點？",
+                            choices: [
+                                { text: "I'll pass.", zh: "我拒絕。", correct: false, feedback: "剛才才答應要加入，怎麼又拒絕了呢？" },
+                                { text: "I'm cool with that. It's up to you.", zh: "我都可以，由你決定。", correct: true, feedback: "超隨和的回答！把時間決定權交給朋友。" },
+                                { text: "Not really.", zh: "並不算。", correct: false, feedback: "回答六點或七點時用 Not really. 語意不通喔。" }
+                            ]
+                        },
+                        {
+                            npc: "Let's meet at seven then!",
+                            npcZh: "那我們七點見吧！",
+                            choices: [
+                                { text: "It's a deal!", zh: "一言為定！", correct: true, feedback: "約定完成！回答得非常道地。" },
+                                { text: "I decline!", zh: "我拒絕！", correct: false, feedback: "這樣就破局啦！" },
+                                { text: "Suit yourself.", zh: "隨你便。", correct: false, feedback: "對約會的朋友說 Suit yourself. 會顯得有點冷淡喔。" }
+                            ]
+                        }
+                    ]
+                }
+            },
+            {
+                id: 4,
+                levelTitle: "Level 4",
+                title: "生活協助、提醒與緊急應對",
+                subtitle: "請求幫忙、承諾處理、催促與安全提醒",
+                badgeColor: "bg-sky-100 text-sky-700",
+                phrases: [
+                    { id: "4-1", en: "Give me a hand.", phonetic: "/ɡɪv miː ə hænd/", zh: "幫我一下。", tip: "請朋友、家人或同事搭把手幫忙（對陌生人可用 Could you help me?）。", reply: "Sure, what do you need?" },
+                    { id: "4-2", en: "Can I help you?", phonetic: "/kæn aɪ help juː/", zh: "能幫你嗎？", tip: "主動詢問別人是否需要協助，也是店員常用招呼語。", reply: "Yes, please." },
+                    { id: "4-3", en: "I'm on it.", phonetic: "/aɪm ɑːn ɪt/", zh: "我在處理了。", tip: "職場與生活超實用！表示「包在我身上、正在處理中」。", reply: "Thanks for handling it." },
+                    { id: "4-4", en: "I'll see to it.", phonetic: "/aɪl siː tuː ɪt/", zh: "我會留意的 / 我會去處理。", tip: "承諾會幫忙盯緊或處理某件事。", reply: "I appreciate that." },
+                    { id: "4-5", en: "You owe me one.", phonetic: "/juː oʊ miː wʌn/", zh: "你欠我一次（人情）。", tip: "幫了朋友一個忙之後的幽默說法。", reply: "Haha, I definitely do!" },
+                    { id: "4-6", en: "Hold on.", phonetic: "/hoʊld ɑːn/", zh: "等一下。", tip: "請對方稍等片刻，或講電話請對方別掛斷。", reply: "Take your time." },
+                    { id: "4-7", en: "Hang on.", phonetic: "/hæŋ ɑːn/", zh: "等一下。", tip: "與 Hold on 意思相同，語氣更輕鬆口語。", reply: "No rush." },
+                    { id: "4-8", en: "Not yet.", phonetic: "/nɑːt jet/", zh: "還沒。", tip: "被問到「吃飽了嗎？」「準備好了嗎？」時的簡短回答。", reply: "Okay, let me know when." },
+                    { id: "4-9", en: "Good to go.", phonetic: "/ɡʊd tuː ɡoʊ/", zh: "準備好了（可以出發了）。", tip: "確認裝備、文件或人都齊全，隨時可以開始或出發。", reply: "Let's roll!" },
+                    { id: "4-10", en: "Let's go.", phonetic: "/lets ɡoʊ/", zh: "我們走吧。", tip: "招呼大家一起出發。", reply: "Right behind you." },
+                    { id: "4-11", en: "Let's start now.", phonetic: "/lets stɑːrt naʊ/", zh: "我們現在開始吧。", tip: "開會、上課或進行活動時的開場指令。", reply: "Sounds good." },
+                    { id: "4-12", en: "Follow me.", phonetic: "/ˈfɑːloʊ miː/", zh: "跟我來。", tip: "帶路時請對方跟著自己走。", reply: "Okay, lead the way." },
+                    { id: "4-13", en: "Come on.", phonetic: "/kʌm ɑːn/", zh: "來吧 / 趕快 / 加油 / 得了吧。", tip: "依語氣有不同意思：催促快點、加油打氣，或表示「拜託別鬧了」。", reply: "I'm coming!" },
+                    { id: "4-14", en: "Make it quick.", phonetic: "/meɪk ɪt kwɪk/", zh: "動作快點 / 長話短說。", tip: "時間緊迫時催促對方加快速度。", reply: "I'll be right back." },
+                    { id: "4-15", en: "I'm in a hurry.", phonetic: "/aɪm ɪn ə ˈhɜːri/", zh: "我在趕時間。", tip: "婉拒聊天或需要快速結帳、先離開的禮貌說明。", reply: "Oh, go ahead!" },
+                    { id: "4-16", en: "Time's up.", phonetic: "/taɪmz ʌp/", zh: "時間到了。", tip: "Time's up. 是「時間到了（結束了）」，比賽、考試、會議結束時常用。", reply: "Already? So fast!" },
+                    { id: "4-17", en: "Slow down!", phonetic: "/sloʊ daʊn/", zh: "慢一點！", tip: "提醒開車開太快、走路太急或說話太快的人放慢速度。", reply: "Sorry, my bad." },
+                    { id: "4-18", en: "Watch out!", phonetic: "/wɑːtʃ aʊt/", zh: "當心！/ 小心！", tip: "遇到突發危險（如車子開過來、東西掉落）時的緊急提醒。", reply: "Whoa, thanks!" },
+                    { id: "4-19", en: "Be careful!", phonetic: "/biː ˈkerfəl/", zh: "注意 / 小心！", tip: "提醒別人小心時直接說 Be careful!，不需要加 to。", reply: "I will, thanks." },
+                    { id: "4-20", en: "Watch your step.", phonetic: "/wɑːtʃ jɔːr step/", zh: "小心腳下。", tip: "上下樓梯、地面濕滑或有門檻時的貼心提醒。", reply: "Thank you for reminding me." },
+                    { id: "4-21", en: "Heads up!", phonetic: "/hedz ʌp/", zh: "小心 / 注意（提前通知）。", tip: "提醒注意頭上飛來的東西，或在職場上表示「先跟你提醒一聲」。", reply: "Thanks for the heads up!" },
+                    { id: "4-22", en: "Don't move!", phonetic: "/doʊnt muːv/", zh: "不許動！/ 別動！", tip: "幫人拍照、身上有蟲子或緊急狀況時叫對方別動。", reply: "Okay, I'm staying still." },
+                    { id: "4-23", en: "Here you are.", phonetic: "/hɪr juː ɑːr/", zh: "給你。", tip: "把東西遞給對方時的標準說法（也常說 Here you go.）。", reply: "Thank you!" },
+                    { id: "4-24", en: "Let me know.", phonetic: "/let miː noʊ/", zh: "告訴我 / 通知我一聲。", tip: "請對方有消息、到家或決定後通知你。", reply: "Will do!" }
+                ],
+                quizzes: [
+                    { question: "主管交辦一項任務給你，你想自信回覆「我正在處理了」，應該說？", options: ["I'm on it.", "Not yet.", "Slow down!"], answer: 0, explanation: "I'm on it. 是職場最受歡迎的回應，代表「我馬上處理、包在我身上」。" },
+                    { question: "走路時前方地上有一灘水，你想提醒朋友「小心腳下」，最精準的說法是？", options: ["Don't move!", "Watch your step.", "Time's up."], answer: 1, explanation: "Watch your step. 專門用來提醒「小心腳下／台階」。" },
+                    { question: "你早上快遲到了，朋友在路上攔住你想聊天，你可以禮貌說什麼？", options: ["I'm in a hurry.", "Good to go.", "You owe me one."], answer: 0, explanation: "I'm in a hurry. 意思是「我在趕時間」，用來解釋為什麼不能久聊非常自然。" }
+                ],
+                dialogue: {
+                    title: "實戰情境：趕搭高鐵出發前",
+                    partnerName: "旅伴 Jenny",
+                    steps: [
+                        {
+                            npc: "Hey! The taxi is here. Are you ready?",
+                            npcZh: "嗨！計程車到了。你準備好了嗎？",
+                            choices: [
+                                { text: "Hold on! Give me a hand with this bag.", zh: "等一下！幫我拿一下這個包包。", correct: true, feedback: "非常自然的生活求助對話！" },
+                                { text: "Time's up.", zh: "時間到了。", correct: false, feedback: "還沒開始計時呢，這句不適合喔。" },
+                                { text: "Don't move!", zh: "不許動！", correct: false, feedback: "叫旅伴別動就趕不上車啦！" }
+                            ]
+                        },
+                        {
+                            npc: "Sure, here you are! Watch your step on the stairs.",
+                            npcZh: "沒問題，給你！走樓梯小心腳下。",
+                            choices: [
+                                { text: "Make it quick.", zh: "動作快點。", correct: false, feedback: "人家剛幫你提行李，說謝謝會比催促更禮貌喔！" },
+                                { text: "Thanks! You owe me one... wait, I owe you one!", zh: "謝謝！等等，是我欠你一次人情才對！", correct: true, feedback: "反應很快喔！別人幫你時是 I owe you one." },
+                                { text: "Not yet.", zh: "還沒。", correct: false, feedback: "接過包包並收到提醒時，道謝最合適。" }
+                            ]
+                        },
+                        {
+                            npc: "Haha, no problem. Everything packed?",
+                            npcZh: "哈哈，沒問題。東西都收好了嗎？",
+                            choices: [
+                                { text: "Good to go! Let's go.", zh: "準備好了！我們走吧。", correct: true, feedback: "完美出發！順利完成緊急出發對話。" },
+                                { text: "Slow down!", zh: "慢一點！", correct: false, feedback: "已經在趕車了，確認出發應該說 Good to go!" },
+                                { text: "Who's calling?", zh: "請問是哪一位？", correct: false, feedback: "這句是接電話用語喔。" }
+                            ]
+                        }
+                    ]
+                }
+            },
+            {
+                id: 5,
+                levelTitle: "Level 5",
+                title: "安慰鼓勵與讚美誇獎",
+                subtitle: "暖心安慰、放輕鬆與花式誇獎",
+                badgeColor: "bg-rose-100 text-rose-700",
+                phrases: [
+                    { id: "5-1", en: "Take it easy.", phonetic: "/teɪk ɪt ˈiːzi/", zh: "放輕鬆 / 別緊張 / 慢走。", tip: "叫人別太緊張或別太勞累，道別時也常說 Take it easy!。", reply: "Thanks, I'll try to relax." },
+                    { id: "5-2", en: "Chill out.", phonetic: "/tʃɪl aʊt/", zh: "冷靜點 / 放輕鬆。", tip: "朋友生氣或過度焦慮時叫他「消消氣、冷靜一下」。", reply: "Okay, taking a deep breath." },
+                    { id: "5-3", en: "Don't worry.", phonetic: "/doʊnt ˈwɜːri/", zh: "別擔心。", tip: "最直接溫暖的安慰話語。", reply: "Thank you for saying that." },
+                    { id: "5-4", en: "Don't sweat it.", phonetic: "/doʊnt swet ɪt/", zh: "別緊張 / 別放在心上。", tip: "超道地美式口語（字面是別為此流汗），意指「小事一樁別擔心」。", reply: "Whew, that's a relief." },
+                    { id: "5-5", en: "No big deal.", phonetic: "/noʊ bɪɡ diːl/", zh: "沒什麼大不了。", tip: "安慰別人犯了小錯沒關係，或是謙虛表示「小事一件」。", reply: "Thanks for understanding." },
+                    { id: "5-6", en: "Take your time.", phonetic: "/teɪk jɔːr taɪm/", zh: "慢慢來（不著急）。", tip: "體貼地告訴對方不用趕，慢慢做就好。", reply: "Thanks, I appreciate it." },
+                    { id: "5-7", en: "Take a break.", phonetic: "/teɪk ə breɪk/", zh: "休息一下。", tip: "工作或讀書太久時，提醒自己或他人休息片刻。", reply: "Good idea, let's get coffee." },
+                    { id: "5-8", en: "Cheer up!", phonetic: "/tʃɪr ʌp/", zh: "振作起來！/ 開心點！", tip: "鼓勵心情低落的朋友打起精神。", reply: "Thanks, I feel better now." },
+                    { id: "5-9", en: "Feel better?", phonetic: "/fiːl ˈbetər/", zh: "好點了嗎？", tip: "關心生病、受傷或心情不好的人有沒有好轉。", reply: "Much better, thanks!" },
+                    { id: "5-10", en: "What a pity!", phonetic: "/wʌt ə ˈpɪti/", zh: "太遺憾了！/ 真可惜！", tip: "聽到別人錯過好機會或遇到小挫折時表示惋惜。", reply: "Yeah, maybe next time." },
+                    { id: "5-11", en: "I screwed up.", phonetic: "/aɪ skruːd ʌp/", zh: "我搞砸了。", tip: "坦承自己把事情弄糟了，對方通常會回 Don't sweat it.。", reply: "No big deal, we can fix it." },
+                    { id: "5-12", en: "Try again.", phonetic: "/traɪ əˈɡen/", zh: "再試試。", tip: "鼓勵失敗的人再嘗試一次。", reply: "Okay, one more time!" },
+                    { id: "5-13", en: "Go for it.", phonetic: "/ɡoʊ fɔːr ɪt/", zh: "放手去做 / 加油衝吧！", tip: "支持朋友追求目標或嘗試新事物時的熱血鼓勵。", reply: "Thanks for the support!" },
+                    { id: "5-14", en: "Give it a shot.", phonetic: "/ɡɪv ɪt ə ʃɑːt/", zh: "試試看。", tip: "比 Try it 更道地的說法，鼓勵對方「不妨一試」。", reply: "Alright, I'll give it a shot!" },
+                    { id: "5-15", en: "Keep it up!", phonetic: "/kiːp ɪt ʌp/", zh: "保持下去！/ 繼續加油！", tip: "稱讚對方表現很好，鼓勵繼續保持。", reply: "Thank you!" },
+                    { id: "5-16", en: "Good job!", phonetic: "/ɡʊd dʒɑːb/", zh: "做得好！", tip: "日常最常見的肯定與讚美。", reply: "Thanks!" },
+                    { id: "5-17", en: "Way to go!", phonetic: "/weɪ tuː ɡoʊ/", zh: "做得好 / 太棒了！", tip: "充滿熱情地為對方的成功喝采。", reply: "Woohoo, thanks!" },
+                    { id: "5-18", en: "You did right.", phonetic: "/juː dɪd raɪt/", zh: "你做得對。", tip: "肯定對方的決定或做法是正確的。", reply: "I'm glad you think so." },
+                    { id: "5-19", en: "You nailed it!", phonetic: "/juː neɪld ɪt/", zh: "你做到了 / 表現得太完美了！", tip: "超道地讚美！形容考試、簡報或表演「精準拿下、完美成功」。", reply: "Thanks, I practiced a lot!" },
+                    { id: "5-20", en: "You're killing it.", phonetic: "/jʊr ˈkɪlɪŋ ɪt/", zh: "你太厲害了（表現超神）。", tip: "美式口語最高級稱讚，不是負面意思，而是指「表現所向披靡」。", reply: "Appreciate it!" },
+                    { id: "5-21", en: "You're on fire.", phonetic: "/jʊr ɑːn ˈfaɪər/", zh: "你超厲害（狀態火熱）。", tip: "形容某人連續表現超水準、勢不可擋。", reply: "Feeling great today!" },
+                    { id: "5-22", en: "Just wonderful!", phonetic: "/dʒʌst ˈwʌndərfəl/", zh: "太棒了！", tip: "由衷讚嘆某件事或某個結果非常美好。", reply: "Isn't it?" },
+                    { id: "5-23", en: "Easy peasy.", phonetic: "/ˈiːzi ˈpiːzi/", zh: "小菜一碟。", tip: "形容任務超級簡單（常說 Easy peasy, lemon squeezy.）。", reply: "Show off!" },
+                    { id: "5-24", en: "Piece of cake.", phonetic: "/piːs əv keɪk/", zh: "小事一樁。", tip: "經典習語，表示「像吃一塊蛋糕一樣簡單」。", reply: "For you, maybe!" }
+                ],
+                quizzes: [
+                    { question: "朋友很緊張不敢上台演講，你想鼓勵他「放手去做吧！」，應該說？", options: ["Go for it.", "I screwed up.", "What a pity!"], answer: 0, explanation: "Go for it. 是鼓勵別人「放手去做、勇敢衝吧」的道地說法。" },
+                    { question: "同事剛完成一場超精彩的英文簡報，你想稱讚他「你表現太完美了！」，最道地的是？", options: ["Chill out.", "You nailed it!", "Take a break."], answer: 1, explanation: "You nailed it! 意思是「你完美做到了！」。" },
+                    { question: "朋友不小心打翻水杯一直道歉，你想安慰他「沒什麼大不了，別放在心上」，可以說？", options: ["Don't sweat it. No big deal.", "You're on fire.", "Piece of cake."], answer: 0, explanation: "Don't sweat it.（別緊張／別在意）和 No big deal.（沒什麼大不了）是安慰人的黃金組合。" }
+                ],
+                dialogue: {
+                    title: "實戰情境：面試前的鼓勵與面試後的慶祝",
+                    partnerName: "學長 Kevin",
+                    steps: [
+                        {
+                            npc: "You look nervous. Take it easy! How are you feeling?",
+                            npcZh: "你看起來很緊張。放輕鬆！你感覺如何？",
+                            choices: [
+                                { text: "A bit nervous, but I'll give it a shot!", zh: "有點緊張，但我會放手一試的！", correct: true, feedback: "很有勇氣的回答！Give it a shot. 用得非常棒。" },
+                                { text: "What a pity!", zh: "太遺憾了！", correct: false, feedback: "還沒面試呢，不用先感到遺憾喔！" },
+                                { text: "It's a rip-off.", zh: "太貴被坑了。", correct: false, feedback: "句意不符，這句是用在買東西太貴的時候。" }
+                            ]
+                        },
+                        {
+                            npc: "That's the spirit! Go for it!",
+                            npcZh: "這才對嘛！放手去做吧！",
+                            choices: [
+                                { text: "Chill out.", zh: "冷靜點。", correct: false, feedback: "學長在幫你加油，叫他冷靜點有點奇怪喔。" },
+                                { text: "Thanks! I'll keep it up.", zh: "謝謝！我會繼續加油保持下去。", correct: true, feedback: "正向又禮貌的回應！" },
+                                { text: "I screwed up.", zh: "我搞砸了。", correct: false, feedback: "還沒進去面試就說搞砸了太早囉！" }
+                            ]
+                        },
+                        {
+                            npc: "(1 hour later) Congrats! The manager told me you nailed it!",
+                            npcZh: "（一小時後）恭喜！經理跟我說你表現得太完美了！",
+                            choices: [
+                                { text: "Really? Actually, it was a piece of cake!", zh: "真的嗎？其實根本小事一樁啦！", correct: true, feedback: "超自信又道地的結尾！順利通關。" },
+                                { text: "Feel better?", zh: "好點了嗎？", correct: false, feedback: "這是關心生病或難過的人用的問句喔。" },
+                                { text: "Try again.", zh: "再試試。", correct: false, feedback: "都已經完美過關了，不用重試啦！" }
+                            ]
+                        }
+                    ]
+                }
+            },
+            {
+                id: 6,
+                levelTitle: "Level 6",
+                title: "情緒反應與道地社交聊天",
+                subtitle: "驚訝吐槽、傾聽秘密與美式道地俚語",
+                badgeColor: "bg-purple-100 text-purple-700",
+                phrases: [
+                    { id: "6-1", en: "Guess what!", phonetic: "/ɡes wʌt/", zh: "你猜怎麼了！", tip: "要分享好消息或八卦前的經典開場白（對方通常回 What?）。", reply: "What? Tell me!" },
+                    { id: "6-2", en: "I'm all ears.", phonetic: "/aɪm ɔːl ɪrz/", zh: "我洗耳恭聽。", tip: "字面是「我全身都是耳朵」，表示非常專心準備聽對方說故事。", reply: "Okay, listen to this..." },
+                    { id: "6-3", en: "I see.", phonetic: "/aɪ siː/", zh: "我懂了 / 原來如此。", tip: "聽完解釋表示理解（注意語氣要平穩，不要拉太長）。", reply: "Yeah, that's why." },
+                    { id: "6-4", en: "That's the point.", phonetic: "/ðæts ðə pɔɪnt/", zh: "這才是重點。", tip: "強調某件事才是真正的核心關鍵。", reply: "Exactly!" },
+                    { id: "6-5", en: "For real?", phonetic: "/fɔːr riːl/", zh: "真的嗎？", tip: "道地口語，聽到驚人消息時確認「真假？認真的嗎？」。", reply: "Yes, for real!" },
+                    { id: "6-6", en: "Are you sure?", phonetic: "/ɑːr juː ʃʊr/", zh: "你肯定嗎？", tip: "再次向對方確認事情的真實性或決定。", reply: "I'm 100% sure." },
+                    { id: "6-7", en: "Are you kidding?", phonetic: "/ɑːr juː ˈkɪdɪŋ/", zh: "開玩笑吧！", tip: "表示驚訝或難以置信（也可說 No kidding!）。", reply: "I'm not kidding!" },
+                    { id: "6-8", en: "No kidding!", phonetic: "/noʊ ˈkɪdɪŋ/", zh: "不是開玩笑吧 / 真的假的！", tip: "聽到令人驚訝的事實時的自然反應。", reply: "True story!" },
+                    { id: "6-9", en: "Just kidding.", phonetic: "/dʒʌst ˈkɪdɪŋ/", zh: "開玩笑的。", tip: "說完誇張的話後趕快補上一句「開玩笑的啦」。", reply: "Haha, you got me!" },
+                    { id: "6-10", en: "No way!", phonetic: "/noʊ weɪ/", zh: "不可能 / 別想了 / 沒門！", tip: "依語氣可表示「太扯了吧（驚訝）」或「門都沒有（拒絕）」。", reply: "Way!" },
+                    { id: "6-11", en: "That's insane!", phonetic: "/ðæts ɪnˈseɪn/", zh: "太誇張了 / 太瘋狂了！", tip: "看到不可思議的價格、技術或新聞時的驚嘆。", reply: "I know, right?!" },
+                    { id: "6-12", en: "That's dope.", phonetic: "/ðæts doʊp/", zh: "這太酷了 / 超讚！", tip: "美式街頭流行語，稱讚新鞋、音樂或點子「超帥、超酷」。", reply: "Thanks, bro!" },
+                    { id: "6-13", en: "It's lit.", phonetic: "/ɪts lɪt/", zh: "太棒了 / 嗨翻了！", tip: "年輕人常用俚語，形容派對、演唱會或氣氛「超讚、超嗨」。", reply: "Best night ever!" },
+                    { id: "6-14", en: "That's neat.", phonetic: "/ðæts niːt/", zh: "這很好 / 真不錯 / 真整潔。", tip: "溫和而真誠地稱讚某個設計、想法或工具「挺不錯的」。", reply: "Glad you like it." },
+                    { id: "6-15", en: "You wish.", phonetic: "/juː wɪʃ/", zh: "你想得美、想得倒美。", tip: "朋友提出異想天開的要求時，幽默吐槽「作夢吧你」。", reply: "Worth a try!" },
+                    { id: "6-16", en: "Give me a break.", phonetic: "/ɡɪv miː ə breɪk/", zh: "饒了我吧 / 少來了。", tip: "聽到別人吹牛、找藉口或覺得很無奈時使用。", reply: "Okay, okay, I'll stop." },
+                    { id: "6-17", en: "Knock it off.", phonetic: "/nɑːk ɪt ɔːf/", zh: "停止 / 別鬧了。", tip: "叫一直開玩笑、吵鬧或煩人的人「給我適可而止」。", reply: "Alright, sorry." },
+                    { id: "6-18", en: "Don't push it.", phonetic: "/doʊnt pʊʃ ɪt/", zh: "別太過分 / 別得寸進尺。", tip: "已經讓步了，警告對方不要再提出更過分的要求。", reply: "Got it, I'll stop here." },
+                    { id: "6-19", en: "So what?", phonetic: "/soʊ wʌt/", zh: "那又怎樣？", tip: "語氣直接、帶點挑釁或不在乎，只適合熟朋友間開玩笑，正式場合避免。", reply: "Nothing, just saying." },
+                    { id: "6-20", en: "I don't buy it.", phonetic: "/aɪ doʊnt baɪ ɪt/", zh: "我不相信（我不買帳）。", tip: "聽完對方的藉口或推銷後，表示「我才不信這套」。", reply: "It's true, I swear!" },
+                    { id: "6-21", en: "I doubt it.", phonetic: "/aɪ daʊt ɪt/", zh: "我懷疑 / 我看不見得。", tip: "比 I don't buy it 稍微委婉一點的「我對此存疑」。", reply: "We'll see." },
+                    { id: "6-22", en: "What's the catch?", phonetic: "/wʌts ðə kætʃ/", zh: "有什麼貓膩 / 條件是什麼？", tip: "聽到「免費送機票」等好康到不合理的事時，警覺地問「背後有什麼陷阱？」。", reply: "No catch, it's totally free!" },
+                    { id: "6-23", en: "It's on me.", phonetic: "/ɪts ɑːn miː/", zh: "我請客（算我的）。", tip: "與 My treat. 相同，在酒吧、餐廳搶著買單時超帥氣。", reply: "Next round is on me!" },
+                    { id: "6-24", en: "Bottoms up!", phonetic: "/ˈbɑːtəmz ʌp/", zh: "乾杯！", tip: "聚餐喝酒舉杯說「乾杯（杯底朝上）」的道地說法。", reply: "Cheers! Bottoms up!" }
+                ],
+                quizzes: [
+                    { question: "朋友神秘兮兮對你說「Guess what!」，你想表示「我洗耳恭聽」，最道地的說法是？", options: ["I'm all ears.", "Knock it off.", "You wish."], answer: 0, explanation: "I'm all ears. 意思是「我洗耳恭聽、非常專心聽你說」。" },
+                    { question: "店員說只要填問卷就免費送一台全新手機，你覺得好康到不合理，想問「背後有什麼條件／貓膩？」，應該說？", options: ["That's dope.", "What's the catch?", "Bottoms up!"], answer: 1, explanation: "What's the catch? 專門用來問「有什麼隱藏條件或陷阱？」。" },
+                    { question: "朋友開玩笑叫你幫他寫完一整個月的報告，你可以幽默吐槽他什麼？", options: ["I'm all ears.", "You wish.", "It's lit."], answer: 1, explanation: "You wish. 意思是「你想得美！」。" }
+                ],
+                dialogue: {
+                    title: "實戰情境：餐廳慶功與八卦聊天",
+                    partnerName: "閨蜜 Chloe",
+                    steps: [
+                        {
+                            npc: "Guess what! I just won two free concert tickets!",
+                            npcZh: "你猜怎麼了！我剛抽中兩張免費演唱會門票！",
+                            choices: [
+                                { text: "For real?! No way! That's insane!", zh: "真的嗎？！不可能吧！太狂了！", correct: true, feedback: "情緒張力滿分！三個道地反應連發。" },
+                                { text: "Knock it off.", zh: "別鬧了停止吧。", correct: false, feedback: "朋友中大獎開心地分享，這樣說太掃興囉！" },
+                                { text: "So what?", zh: "那又怎樣？", correct: false, feedback: "這句話太冷漠挑釁了，對好朋友別這樣說喔。" }
+                            ]
+                        },
+                        {
+                            npc: "I'm not kidding! And I want to take you with me!",
+                            npcZh: "我沒開玩笑！而且我想帶你一起去！",
+                            choices: [
+                                { text: "I don't buy it. What's the catch?", zh: "我不信，有什麼貓膩？", correct: false, feedback: "雖然文法對，但對好閨蜜這樣懷疑有點傷感情哈哈！" },
+                                { text: "That's dope! Tonight's dinner is on me!", zh: "太酷了！今晚的晚餐我請客！", correct: true, feedback: "超講義氣！用 That's dope! 讚嘆再用 It's on me! 請客。" },
+                                { text: "You wish.", zh: "你想得美。", correct: false, feedback: "人家要請你去看演唱會，說你想得美就錯失良機啦！" }
+                            ]
+                        },
+                        {
+                            npc: "Awesome! Let's celebrate. Bottoms up!",
+                            npcZh: "太棒了！我們來慶祝吧，乾杯！",
+                            choices: [
+                                { text: "Bottoms up!", zh: "乾杯！", correct: true, feedback: "恭喜你！已經完整通關前 6 大關卡，準備進入美國俗語進階篇！" },
+                                { text: "Don't push it.", zh: "別太過分。", correct: false, feedback: "乾杯時說這句就破壞氣氛囉。" },
+                                { text: "Give me a break.", zh: "饒了我吧。", correct: false, feedback: "舉杯一起喊 Bottoms up! 才對喔。" }
+                            ]
+                        }
+                    ]
+                }
+            },
+            {
+                id: 7,
+                levelTitle: "Level 7",
+                title: "美國俗語：生活狀態與社交邀請",
+                subtitle: "天氣消遣、請人幫忙與聚會邀約",
+                badgeColor: "bg-teal-100 text-teal-700",
+                phrases: [
+                    { id: "7-1", en: "What's the weather like today?", phonetic: "/wʌts ðə ˈweðər laɪk təˈdeɪ/", zh: "今天天氣如何？", tip: "英文聊天氣最標準道地的問句，注意不要說 How is the weather like。", reply: "It's sunny and warm." },
+                    { id: "7-2", en: "What do you do for relaxation?", phonetic: "/wʌt duː juː duː fɔːr ˌriːlækˈseɪʃn/", zh: "你做什麼消遣？", tip: "詢問對方平時休閒放鬆的活動或興趣。", reply: "I usually listen to music." },
+                    { id: "7-3", en: "How shall I address you?", phonetic: "/haʊ ʃæl aɪ əˈdres juː/", zh: "該怎麼稱呼你更恰當？", tip: "初次見面或商務場合禮貌詢問對方的稱呼方式。", reply: "Just call me David." },
+                    { id: "7-4", en: "Be my guest.", phonetic: "/biː maɪ ɡest/", zh: "請便（儘管用 / 歡迎）。", tip: "對方問「我可以坐這裡嗎？」「我可以拿一塊嗎？」時熱情答應。", reply: "Thank you so much!" },
+                    { id: "7-5", en: "Can you keep an eye on my bag?", phonetic: "/kæn juː kiːp ən aɪ ɑːn maɪ bæɡ/", zh: "幫我看一下包好嗎？", tip: "在咖啡廳、機場暫時去洗手間時請鄰座或朋友幫忙照看行李。", reply: "Sure, no problem." },
+                    { id: "7-6", en: "Excuse me for a moment.", phonetic: "/ɪkˈskjuːz miː fɔːr ə ˈmoʊmənt/", zh: "失陪一會兒。", tip: "聚會或開會中途需要暫時離席或接電話時的禮貌用語。", reply: "Sure, take your time." },
+                    { id: "7-7", en: "I won't take much time.", phonetic: "/aɪ woʊnt teɪk mʌtʃ taɪm/", zh: "不會花太多的時間。", tip: "找人討論事情或請教問題時，讓對方放心只佔用幾分鐘。", reply: "Okay, what's on your mind?" },
+                    { id: "7-8", en: "We have thirty minutes to kill.", phonetic: "/wiː hæv ˈθɜːrti ˈmɪnɪts tuː kɪl/", zh: "我們有三十分鐘空閒時間。", tip: "kill time 是超道地美式俗語，指「打發時間、消磨空檔」。", reply: "Let's grab a coffee!" },
+                    { id: "7-9", en: "Let's talk over coffee.", phonetic: "/lets tɔːk ˈoʊvər ˈkɔːfi/", zh: "利用喝咖啡時間談談。", tip: "over coffee 表示「一邊喝咖啡一邊聊」，非常自然輕鬆。", reply: "Sounds great to me!" },
+                    { id: "7-10", en: "Let's get together one of these days.", phonetic: "/lets ɡet təˈɡeðər wʌn əv ðiːz deɪz/", zh: "找個機會聚聚。", tip: "與老朋友寒暄道別時常說的「改天找時間聚一聚」。", reply: "Definitely! Drop me a line." },
+                    { id: "7-11", en: "Drop me a line.", phonetic: "/drɑːp miː ə laɪn/", zh: "寫一兩句給我就行了（聯絡我）。", tip: "美式慣用語，請對方有空傳個訊息或寫信保持聯繫。", reply: "Will do!" },
+                    { id: "7-12", en: "I've heard so much about you.", phonetic: "/aɪv hɜːrd soʊ mʌtʃ əˈbaʊt juː/", zh: "久仰大名。", tip: "經由共同朋友介紹認識新朋友時最熱情得體的寒暄。", reply: "All good things, I hope!" },
+                    { id: "7-13", en: "I'm dying to see you.", phonetic: "/aɪm ˈdaɪɪŋ tuː siː juː/", zh: "真想見你（想見你想到不行）。", tip: "be dying to + 動詞，表示「迫不及待、超級渴望做某事」。", reply: "Me too! Can't wait." },
+                    { id: "7-14", en: "I'm flattered.", phonetic: "/aɪm ˈflætərd/", zh: "過獎了 / 真讓我受寵若驚。", tip: "被別人稱讚時，既謙虛又開心的道地回應。", reply: "You deserve it!" },
+                    { id: "7-15", en: "I'm easy to please.", phonetic: "/aɪm ˈiːzi tuː pliːz/", zh: "不挑剔，隨和。", tip: "表示自己很好養、很容易滿足，吃什麼或去哪裡都開心。", reply: "That makes things easy!" },
+                    { id: "7-16", en: "I have a sweet tooth.", phonetic: "/aɪ hæv ə swiːt tuːθ/", zh: "喜歡甜食。", tip: "字面是「有一顆甜牙齒」，美式俗語專門形容「愛吃甜點的人」。", reply: "Then you'll love this cake!" },
+                    { id: "7-17", en: "This milk has gone bad.", phonetic: "/ðɪs mɪlk hæz ɡɔːn bæd/", zh: "牛奶壞了（酸掉了）。", tip: "食物變質腐壞在口語中用 go bad，不用 broken 喔。", reply: "Good thing you checked!" },
+                    { id: "7-18", en: "I'm feeling under the weather.", phonetic: "/aɪm ˈfiːlɪŋ ˈʌndər ðə ˈweðər/", zh: "身體不適（有點小感冒或沒精神）。", tip: "最經典的美式俗語！用來表達身體微恙、不太舒服。", reply: "Get some rest and drink water." },
+                    { id: "7-19", en: "I'm not myself today.", phonetic: "/aɪm nɑːt maɪˈself təˈdeɪ/", zh: "身心不適 / 今天不在狀態。", tip: "形容今天精神恍惚、情緒低落或身體不舒服，和平常不一樣。", reply: "Take it easy today." },
+                    { id: "7-20", en: "I'm not in the mood.", phonetic: "/aɪm nɑːt ɪn ðə muːd/", zh: "沒心情。", tip: "婉拒邀約或表達現在沒有興致做某事（如 I'm not in the mood to cook.）。", reply: "That's okay, maybe later." },
+                    { id: "7-21", en: "I'm all mixed up.", phonetic: "/aɪm ɔːl mɪkst ʌp/", zh: "我給搞糊塗了。", tip: "完整說法是 I'm all mixed up.，表示「搞混了、頭昏腦脹」，別漏掉 up。", reply: "Let me explain it again." },
+                    { id: "7-22", en: "It slipped my mind.", phonetic: "/ɪt slɪpt maɪ maɪnd/", zh: "忽略了 / 一時忘記了。", tip: "比 I forgot 更委婉自然，表示「這件事從我腦海溜走了（一時忘了）」。", reply: "No worries, it happens." },
+                    { id: "7-23", en: "Something's come up.", phonetic: "/ˈsʌmθɪŋz kʌm ʌp/", zh: "有點事（臨時有突發狀況）。", tip: "臨時要取消約會或提前離開時的萬用理由。", reply: "Oh, hope everything is okay." },
+                    { id: "7-24", en: "I can't make it.", phonetic: "/aɪ kænt meɪk ɪt/", zh: "去不了，趕不上，無法達成。", tip: "通知對方無法出席聚會或準時趕到。", reply: "What a pity! Next time then." },
+                    { id: "7-25", en: "I'm pressed for time.", phonetic: "/aɪm prest fɔːr taɪm/", zh: "沒空，太忙了（時間緊迫）。", tip: "形容時間被壓得很緊、分身乏術。", reply: "Okay, I won't keep you." },
+                    { id: "7-26", en: "What's the rush?", phonetic: "/wʌts ðə rʌʃ/", zh: "忙啥啊？/ 急什麼？", tip: "看到別人急急忙忙要走時好奇詢問。", reply: "I have a train to catch!" },
+                    { id: "7-27", en: "I can't express myself very well in English.", phonetic: "/aɪ kænt ɪkˈspres maɪˈself ˈveri wel ɪn ˈɪŋɡlɪʃ/", zh: "不能用英語很好地表達。", tip: "與外國人聊天詞窮時非常實用的坦白句（其實說出這句已經很厲害了！）。", reply: "You're doing great! Take your time." },
+                    { id: "7-28", en: "Let's give him a big hand.", phonetic: "/lets ɡɪv hɪm ə bɪɡ hænd/", zh: "讓我們熱烈鼓掌。", tip: "give someone a big hand 是「給某人熱烈掌聲」的道地主持用語。", reply: "*(Applause)*" }
+                ],
+                quizzes: [
+                    { question: "你在咖啡廳想去洗手間，想請隔壁朋友幫忙照看包包，最道地的說法是？", options: ["Can you keep an eye on my bag?", "This milk has gone bad.", "I have a sweet tooth."], answer: 0, explanation: "keep an eye on... 意思是「照看、留意…」，這句在旅行或咖啡廳超實用！" },
+                    { question: "你今天有點小感冒、全身懶洋洋不舒服，美式俗語最常怎麼說？", options: ["I'm easy to please.", "I'm feeling under the weather.", "We have thirty minutes to kill."], answer: 1, explanation: "under the weather 是「身體微恙、不太舒服」的經典美國俗語。" },
+                    { question: "你一時忘記回覆朋友的訊息，想委婉說「我一時忘了」，應該說？", options: ["It slipped my mind.", "Be my guest.", "I'm flattered."], answer: 0, explanation: "It slipped my mind. 意思是「我一時疏忽忘記了」，比直接說 I forgot 更自然。" }
+                ],
+                dialogue: {
+                    title: "實戰情境：咖啡廳遇見新朋友",
+                    partnerName: "朋友 Rachel",
+                    steps: [
+                        {
+                            npc: "Hi! You must be Alex. I've heard so much about you!",
+                            npcZh: "嗨！你一定是 Alex，久仰大名！",
+                            choices: [
+                                { text: "I'm flattered! Nice to meet you.", zh: "過獎了！很高興認識你。", correct: true, feedback: "得體又自然的回應！" },
+                                { text: "This milk has gone bad.", zh: "這牛奶壞掉了。", correct: false, feedback: "剛見面寒暄就講牛奶壞掉太跳痛囉！" },
+                                { text: "I'm pressed for time.", zh: "我時間很緊沒空。", correct: false, feedback: "剛見面這樣說會把天聊死喔。" }
+                            ]
+                        },
+                        {
+                            npc: "We have thirty minutes to kill before the movie. Let's talk over coffee!",
+                            npcZh: "電影開始前我們有三十分鐘空檔，邊喝咖啡邊聊吧！",
+                            choices: [
+                                { text: "Sounds good! And I have a sweet tooth, so let's get cake too.", zh: "聽起來不錯！而且我愛吃甜食，順便點塊蛋糕吧。", correct: true, feedback: "超道地的對話銜接！" },
+                                { text: "I'm feeling under the weather.", zh: "我身體不舒服。", correct: false, feedback: "如果身體不舒服就不會約去看電影啦。" },
+                                { text: "What's the rush?", zh: "急什麼？", correct: false, feedback: "Rachel 並沒有在趕時間喔。" }
+                            ]
+                        },
+                        {
+                            npc: "Great! Can you keep an eye on my bag while I order?",
+                            npcZh: "太棒了！我去點餐時，幫我看一下包好嗎？",
+                            choices: [
+                                { text: "Sure, no problem! Be my guest.", zh: "當然沒問題！請便。", correct: true, feedback: "完美通關 Level 7！掌握了最實用的生活俗語。" },
+                                { text: "It slipped my mind.", zh: "我一時忘了。", correct: false, feedback: "還沒發生怎麼就忘了呢？" },
+                                { text: "I can't make it.", zh: "我趕不上。", correct: false, feedback: "人已經在咖啡廳坐下了，說沒問題即可！" }
+                            ]
+                        }
+                    ]
+                }
+            },
+            {
+                id: 8,
+                levelTitle: "Level 8",
+                title: "美國俗語：職場溝通與處事態度",
+                subtitle: "時間觀念、工作壓力、合作與應變",
+                badgeColor: "bg-indigo-100 text-indigo-700",
+                phrases: [
+                    { id: "8-1", en: "The sooner, the better.", phonetic: "/ðə ˈsuːnər ðə ˈbetər/", zh: "越快越好。", tip: "句型 The + 比較級, the + 比較級，表示「越…越…」，例如 The sooner, the better.。", reply: "I'll get right on it." },
+                    { id: "8-2", en: "Sooner or later.", phonetic: "/ˈsuːnər ɔːr ˈleɪtər/", zh: "遲早會發生的。", tip: "表示某件事早晚都會發生或水落石出。", reply: "True, it's only a matter of time." },
+                    { id: "8-3", en: "For the time being.", phonetic: "/fɔːr ðə taɪm ˈbiːɪŋ/", zh: "目前 / 暫時。", tip: "表示「眼下暫時先這樣」，未來可能還會調整。", reply: "Sounds like a good plan." },
+                    { id: "8-4", en: "Time will tell.", phonetic: "/taɪm wɪl tel/", zh: "事情終將明朗化的（時間會證明一切）。", tip: "對未來結果不確定時，表示「日久見人心／時間會給答案」。", reply: "We'll see." },
+                    { id: "8-5", en: "Let's play it by ear.", phonetic: "/lets pleɪ ɪt baɪ ɪr/", zh: "見機行事（看情況再決定）。", tip: "超道地美式俗語！原本指不看樂譜憑耳朵即興演奏，引申為「不預先計畫，隨機應變」。", reply: "Okay, let's stay flexible." },
+                    { id: "8-6", en: "It's up in the air.", phonetic: "/ɪts ʌp ɪn ðə er/", zh: "尚無定論（懸而未決）。", tip: "形容計畫、日期或決定還飄在空中、尚未拍板定案。", reply: "Let me know once it's decided." },
+                    { id: "8-7", en: "Keep that in mind.", phonetic: "/kiːp ðæt ɪn maɪnd/", zh: "切記 / 把這點記在心裡。", tip: "提醒對方務必記住某個重要條件或建議。", reply: "I definitely will." },
+                    { id: "8-8", en: "You should take advantage of it.", phonetic: "/juː ʃʊd teɪk ədˈvæntɪdʒ əv ɪt/", zh: "你應該利用這個機會。", tip: "take advantage of 在這裡是正面意思，指「善加利用好機會或資源」。", reply: "You're right, I will." },
+                    { id: "8-9", en: "Do you have any openings?", phonetic: "/duː juː hæv ˈeni ˈoʊpənɪŋz/", zh: "有職位空缺嗎？（或：有預約空檔嗎？）", tip: "求職問公司有沒有缺人，或問餐廳、診所有沒有空位時都可用！", reply: "Let me check our schedule." },
+                    { id: "8-10", en: "I'm working on it.", phonetic: "/aɪm ˈwɜːrkɪŋ ɑːn ɪt/", zh: "我正在辦理（努力處理中）。", tip: "回報進度時最常用，表示正在著手進行。", reply: "Great, thanks for the update." },
+                    { id: "8-11", en: "I'm under a lot of pressure.", phonetic: "/aɪm ˈʌndər ə lɑːt əv ˈpreʃər/", zh: "我壓力很大（責任很重）。", tip: "表達最近工作量或責任讓人喘不過氣。", reply: "Don't push yourself too hard." },
+                    { id: "8-12", en: "We're in the same boat.", phonetic: "/wɪr ɪn ðə seɪm boʊt/", zh: "同病相憐（我們處境相同）。", tip: "經典美國俗語！大家都在同一條船上，面臨同樣的困難或挑戰。", reply: "At least we're in this together!" },
+                    { id: "8-13", en: "It doesn't make any difference.", phonetic: "/ɪt ˈdʌznt meɪk ˈeni ˈdɪfrəns/", zh: "無所差異（沒什麼差別）。", tip: "通常用單數 difference，表示選哪個都一樣、沒差。", reply: "Okay, then let's pick the cheaper one." },
+                    { id: "8-14", en: "It is better than nothing.", phonetic: "/ɪt ɪz ˈbetər ðæn ˈnʌθɪŋ/", zh: "總比什麼都沒有要強（聊勝於無）。", tip: "雖然結果不完美，但安慰自己「有總比沒有好」。", reply: "True, look on the bright side." },
+                    { id: "8-15", en: "It isn't much.", phonetic: "/ɪt ˈɪznt mʌtʃ/", zh: "微不足道（不成敬意）。", tip: "送禮物、請吃飯或幫忙後謙虛地說「這點小東西不算什麼」。", reply: "Thank you, it means a lot!" },
+                    { id: "8-16", en: "It doesn't work.", phonetic: "/ɪt ˈdʌznt wɜːrk/", zh: "行不通（或：壞掉了、沒用）。", tip: "機器故障或某個方法無效時都說 It doesn't work.。", reply: "Let's try another way." },
+                    { id: "8-17", en: "It can't be helped.", phonetic: "/ɪt kænt biː helpt/", zh: "無藥可救 / 無可奈何（沒辦法的事）。", tip: "面對無法改變的既定事實，無奈表示「這也沒辦法」。", reply: "Yeah, let's just move on." },
+                    { id: "8-18", en: "I couldn't help it.", phonetic: "/aɪ ˈkʊdnt help ɪt/", zh: "我無能為力 / 我情不自禁（忍不住）。", tip: "表示當時情況不由自主，真的沒辦法控制。", reply: "I understand." },
+                    { id: "8-19", en: "I couldn't get through.", phonetic: "/aɪ ˈkʊdnt ɡet θruː/", zh: "電話打不通（接不通）。", tip: "get through 指「撥通電話」，打了好幾通沒人接或佔線時使用。", reply: "Try calling again later." },
+                    { id: "8-20", en: "She never showed up.", phonetic: "/ʃiː ˈnevər ʃoʊd ʌp/", zh: "她一直沒有露面（放鴿子）。", tip: "show up 是口語的「出現、到場」，爽約沒來就是 never showed up。", reply: "Did she text you?" },
+                    { id: "8-21", en: "As far as I'm concerned.", phonetic: "/æz fɑːr æz aɪm kənˈsɜːrnd/", zh: "就我而言（在我看來）。", tip: "發表個人意見前非常道地有力的開場白。", reply: "That's a fair point." },
+                    { id: "8-22", en: "You can't please everyone.", phonetic: "/juː kænt pliːz ˈevriwʌn/", zh: "你不可能討好每一個人。", tip: "安慰別人不要過度在意所有人的眼光。", reply: "You're right, I shouldn't stress." },
+                    { id: "8-23", en: "He is behind the times.", phonetic: "/hiː ɪz bɪˈhaɪnd ðə taɪmz/", zh: "他落伍了（跟不上時代）。", tip: "behind the times 形容觀念、穿著或科技使用老派過時。", reply: "Haha, he still uses a flip phone!" },
+                    { id: "8-24", en: "Neck and neck.", phonetic: "/nek ænd nek/", zh: "不分上下（勢均力敵）。", tip: "源自賽馬術語，兩匹馬脖子並排，形容比賽、選舉或競爭極為接近。", reply: "It's going to be a close game!" },
+                    { id: "8-25", en: "Whatever you say.", phonetic: "/wʌtˈevər juː seɪ/", zh: "隨你的便（你說了算）。", tip: "表示順從對方意見，但注意語氣太冷淡時會帶點無奈敷衍。", reply: "Alright then." },
+                    { id: "8-26", en: "Don't get me wrong.", phonetic: "/doʊnt ɡet miː rɔːŋ/", zh: "不要誤解我。", tip: "準備提出建議或批評前，先預防對方誤會的黃金句型。", reply: "No, I totally get what you mean." },
+                    { id: "8-27", en: "I hope I didn't offend you.", phonetic: "/aɪ hoʊp aɪ ˈdɪdnt əˈfend juː/", zh: "希望沒有冒犯你。", tip: "說完比較直接的話後，禮貌確認沒有讓對方不開心。", reply: "Not at all! Thanks for being honest." },
+                    { id: "8-28", en: "I couldn't agree more.", phonetic: "/aɪ ˈkʊdnt əˈɡriː mɔːr/", zh: "十分同意（再同意不過了）。", tip: "注意！雖然有 couldn't，但意思是「100% 完全贊同」！", reply: "Exactly!" }
+                ],
+                quizzes: [
+                    { question: "朋友問週末去露營的計畫決定了沒，但現在還沒拍板定案，你可以說？", options: ["It's up in the air.", "We're in the same boat.", "Neck and neck."], answer: 0, explanation: "It's up in the air. 意思是「還懸在空中、尚無定論」。" },
+                    { question: "兩位選手跑得幾乎一樣快、完全分不出勝負，美國俗語怎麼形容？", options: ["Behind the times.", "Neck and neck.", "For the time being."], answer: 1, explanation: "Neck and neck. 源自賽馬，形容「並駕齊驅、不分上下」。" },
+                    { question: "「I couldn't agree more.」這句話真正的中文意思是？", options: ["我完全不同意。", "我再同意不過了（十分同意）。", "我沒辦法幫你。"], answer: 1, explanation: "couldn't agree more 字面是「無法同意更多」，也就是「同意到極點、十分同意」！" }
+                ],
+                dialogue: {
+                    title: "實戰情境：專案進度討論與應變",
+                    partnerName: "同事 David",
+                    steps: [
+                        {
+                            npc: "Hey, did the client confirm the meeting time for tomorrow?",
+                            npcZh: "嗨，客戶確認明天的開會時間了嗎？",
+                            choices: [
+                                { text: "Not yet. I couldn't get through earlier, so it's still up in the air.", zh: "還沒。剛才電話打不通，所以目前還尚無定論。", correct: true, feedback: "一次自然運用了兩個進階俗語！" },
+                                { text: "He is behind the times.", zh: "他落伍了。", correct: false, feedback: "背後說客戶落伍可不太好喔！" },
+                                { text: "Neck and neck.", zh: "不分上下。", correct: false, feedback: "這句是用在形容比賽競爭很激烈的時候。" }
+                            ]
+                        },
+                        {
+                            npc: "Got it. I'm under a lot of pressure with this project too.",
+                            npcZh: "了解。我對這個專案也覺得壓力很大。",
+                            choices: [
+                                { text: "We're in the same boat! Let's play it by ear tomorrow.", zh: "我們同病相憐！明天我們就見機行事吧。", correct: true, feedback: "超有默契的戰友回應！" },
+                                { text: "She never showed up.", zh: "她一直沒有露面。", correct: false, feedback: "句意與上文不連貫喔。" },
+                                { text: "It isn't much.", zh: "微不足道。", correct: false, feedback: "這句是用在送禮謙虛的時候。" }
+                            ]
+                        },
+                        {
+                            npc: "You're right, you can't please everyone. Just do our best!",
+                            npcZh: "你說得對，不可能討好每個人，盡力就好！",
+                            choices: [
+                                { text: "I couldn't agree more!", zh: "我十分同意！", correct: true, feedback: "完美收尾！你已經精通職場美式俗語了。" },
+                                { text: "Don't get me wrong.", zh: "不要誤解我。", correct: false, feedback: "對方的話很正向，直接贊同最自然！" },
+                                { text: "It doesn't work.", zh: "行不通。", correct: false, feedback: "不要潑冷水嘛！" }
+                            ]
+                        }
+                    ]
+                }
+            },
+            {
+                id: 9,
+                levelTitle: "Level 9",
+                title: "美國俗語：強烈情緒、驚嘆與口語交鋒",
+                subtitle: "瘋狂吐槽、不可思議與霸氣承諾",
+                badgeColor: "bg-fuchsia-100 text-fuchsia-700",
+                phrases: [
+                    { id: "9-1", en: "I wasn't born yesterday.", phonetic: "/aɪ ˈwɑːznt bɔːrn ˈjestərdeɪ/", zh: "我又不是三歲小孩（我沒那麼好騙）。", tip: "別人想用蹩腳藉口騙你時，霸氣回嗆「我又不是昨天才出生的！」。", reply: "Okay, I'll tell you the truth." },
+                    { id: "9-2", en: "Are you pulling my leg?", phonetic: "/ɑːr juː ˈpʊlɪŋ maɪ leɡ/", zh: "你在開我玩笑嗎？（你在唬我吧？）", tip: "超道地美式俗語！pull someone's leg 意指「開某人玩笑、捉弄人」。", reply: "No, I'm dead serious!" },
+                    { id: "9-3", en: "I don't buy your story.", phonetic: "/aɪ doʊnt baɪ jɔːr ˈstɔːri/", zh: "我不信你這套說詞。", tip: "story 在口語中常指「藉口、編出來的故事」，表示完全不採信。", reply: "It's really what happened!" },
+                    { id: "9-4", en: "Far from it.", phonetic: "/fɑːr frɑːm ɪt/", zh: "絕不！（差得遠呢！）", tip: "強烈否定對方的猜測（例如被問「你生氣了嗎？」，回答 Far from it! 才沒有呢！）。", reply: "Oh, good to know." },
+                    { id: "9-5", en: "It's out of the question.", phonetic: "/ɪts aʊt əv ðə ˈkwestʃən/", zh: "不可能的（想都別想，免談）。", tip: "注意！out of the question 是「絕不可能」，別跟 out of question 搞混。", reply: "Alright, I understand." },
+                    { id: "9-6", en: "That can't be.", phonetic: "/ðæt kænt biː/", zh: "不可能（不會吧）。", tip: "聽到難以置信的消息時的第一反應。", reply: "See for yourself!" },
+                    { id: "9-7", en: "It's incredible.", phonetic: "/ɪts ɪnˈkredəbl/", zh: "難以置信 / 太不可思議了。", tip: "讚嘆風景、表現或好消息「令人驚嘆」。", reply: "Truly amazing!" },
+                    { id: "9-8", en: "I can't imagine why.", phonetic: "/aɪ kænt ɪˈmædʒɪn waɪ/", zh: "我想不通為什麼。", tip: "「我想不通為何」的英文是 I can't imagine why.，後面不接 to say。", reply: "Beats me too." },
+                    { id: "9-9", en: "It's hard to say.", phonetic: "/ɪts hɑːrd tuː seɪ/", zh: "難說（很難講）。", tip: "事情變數很多、不敢輕易下定論時使用。", reply: "Yeah, anything could happen." },
+                    { id: "9-10", en: "You can never tell.", phonetic: "/juː kæn ˈnevər tel/", zh: "把不準（誰也說不準）。", tip: "tell 在這裡是「分辨、預測」，意指未來結果很難預料。", reply: "That's true." },
+                    { id: "9-11", en: "It's a long story.", phonetic: "/ɪts ə lɔːŋ ˈstɔːri/", zh: "說來話長。", tip: "不想當下細說複雜經過時的經典回答。", reply: "Tell me about it later." },
+                    { id: "9-12", en: "It's a pain in the neck.", phonetic: "/ɪts ə peɪn ɪn ðə nek/", zh: "令人頭痛的（超麻煩討厭的人事物）。", tip: "超道地美式俗語！形容某件差事或某個人「像脖子痛一樣煩人」。", reply: "I feel your pain." },
+                    { id: "9-13", en: "It drives me crazy.", phonetic: "/ɪt draɪvz miː ˈkreɪzi/", zh: "把我逼得快瘋了。", tip: "噪音、塞車或重複出錯讓人抓狂時使用。", reply: "Take a deep breath!" },
+                    { id: "9-14", en: "I am fed up with him.", phonetic: "/aɪ æm fed ʌp wɪð hɪm/", zh: "我受夠他了。", tip: "be fed up with... 表示「對某人或某事厭煩到極點、忍無可忍」。", reply: "What did he do now?" },
+                    { id: "9-15", en: "She turns me off.", phonetic: "/ʃiː tɜːrnz miː ɔːf/", zh: "她使我厭煩（讓我倒胃口 / 失去興趣）。", tip: "turn someone off 是口語「讓人反感、掃興」的意思。", reply: "Oh, really? Why?" },
+                    { id: "9-16", en: "I'm mad about her.", phonetic: "/aɪm mæd əˈbaʊt hɜːr/", zh: "對她著迷死了。", tip: "注意！mad at 是生氣，但 be mad about 則是「為…瘋狂、超級迷戀」！", reply: "Ooh, someone's in love!" },
+                    { id: "9-17", en: "That was a close call.", phonetic: "/ðæt wʌz ə kloʊs kɔːl/", zh: "僥倖（好險、差一點就出事了）。", tip: "差點錯過班機、差點撞車或差點被發現時的「好險啊！」。", reply: "Whew, that was close!" },
+                    { id: "9-18", en: "Chances are slim.", phonetic: "/ˈtʃænsɪz ɑːr slɪm/", zh: "機率不大，很渺茫。", tip: "slim 是苗條、微薄的意思，形容成功或中獎的機會微乎其微。", reply: "Still worth a try!" },
+                    { id: "9-19", en: "I'll be looking forward to it.", phonetic: "/aɪl biː ˈlʊkɪŋ ˈfɔːrwərd tuː ɪt/", zh: "非常期盼（我會很期待的）。", tip: "期待見面、活動或好消息的禮貌熱情說法。", reply: "Me too!" },
+                    { id: "9-20", en: "I'm afraid I can't.", phonetic: "/aɪm əˈfreɪd aɪ kænt/", zh: "恐怕我不能如你所願。", tip: "比直接說 I can't 更禮貌委婉的拒絕。", reply: "That's totally fine." },
+                    { id: "9-21", en: "I'm so scared.", phonetic: "/aɪm soʊ skerd/", zh: "怕極了（好害怕）。", tip: "看恐怖片、搭雲霄飛車或遇到嚇人狀況時使用。", reply: "Don't worry, I'm right here." },
+                    { id: "9-22", en: "What's so funny?", phonetic: "/wʌts soʊ ˈfʌni/", zh: "什麼這麼好笑的？", tip: "看到別人在偷笑，自己卻一頭霧水時問「有什麼好笑的？」。", reply: "Nothing, just remembered a joke." },
+                    { id: "9-23", en: "You can't do this to me.", phonetic: "/juː kænt duː ðɪs tuː miː/", zh: "你不能這麼對我。", tip: "遇到不公平對待或臨時被放鴿子時的抗議。", reply: "I'm really sorry, I had no choice." },
+                    { id: "9-24", en: "What do you think you are?", phonetic: "/wʌt duː juː θɪŋk juː ɑːr/", zh: "你算老幾？（你以為你是誰？）。", tip: "語氣非常嗆辣的吵架用語（常說 Who do you think you are?），看美劇常聽到！", reply: "Calm down!" },
+                    { id: "9-25", en: "Don't underestimate me.", phonetic: "/doʊnt ˌʌndərˈestɪmeɪt miː/", zh: "別小看我。", tip: "underestimate 是低估，霸氣告訴對方「別小瞧我的實力」。", reply: "Show me what you've got!" },
+                    { id: "9-26", en: "I'll be here, I give you my word.", phonetic: "/aɪl biː hɪr aɪ ɡɪv juː maɪ wɜːrd/", zh: "向你保證我會來的。", tip: "give someone my word 是「鄭重向某人承諾、一言九鼎」。", reply: "I trust you." },
+                    { id: "9-27", en: "I swear I'll never tell anyone.", phonetic: "/aɪ swer aɪl ˈnevər tel ˈeniwʌn/", zh: "發誓不會告訴任何人。", tip: "幫朋友保守秘密時的最高級保證！", reply: "Thank you, you're a true friend." },
+                    { id: "9-28", en: "I hope it turns out all right.", phonetic: "/aɪ hoʊp ɪt tɜːrnz aʊt ɔːl raɪt/", zh: "希望後果一切都好（希望結果順利）。", tip: "turn out 指「結果發展成…」，祝福事情最終圓滿順利。", reply: "Fingers crossed!" }
+                ],
+                quizzes: [
+                    { question: "朋友說他昨晚看到外星人，你覺得他在唬你，最道地的美國俗語是？", options: ["Are you pulling my leg?", "That was a close call.", "I'm mad about her."], answer: 0, explanation: "Are you pulling my leg? 意思是「你在開我玩笑／唬我嗎？」。" },
+                    { question: "早上差點遲到，剛好在關門前一秒衝進電梯，你可以鬆一口氣說什麼？", options: ["That was a close call.", "It's out of the question.", "Chances are slim."], answer: 0, explanation: "That was a close call. 專門用來形容「好險、差一點就出事／來不及了」。" },
+                    { question: "朋友跟你分享一個大秘密，你想保證「我發誓絕不會告訴任何人」，應該說？", options: ["I swear I'll never tell anyone.", "What do you think you are?", "I am fed up with him."], answer: 0, explanation: "I swear I'll never tell anyone. 是保密承諾最道地的說法！" }
+                ],
+                dialogue: {
+                    title: "實戰情境：朋友吐苦水與秘密承諾",
+                    partnerName: "好友 Sam",
+                    steps: [
+                        {
+                            npc: "Ugh, filing these tax forms is such a pain in the neck! It drives me crazy.",
+                            npcZh: "唉，填這些稅務表格真是令人頭痛！把我逼得快瘋了。",
+                            choices: [
+                                { text: "Hang in there! I hope it turns out all right.", zh: "撐住啊！希望最後一切順利。", correct: true, feedback: "溫暖又道地的安慰！" },
+                                { text: "What do you think you are?", zh: "你算老幾？", correct: false, feedback: "這句是吵架嗆聲用的，別對好朋友說喔！" },
+                                { text: "I'm mad about her.", zh: "我對她著迷死了。", correct: false, feedback: "句意完全不搭嘎哈哈！" }
+                            ]
+                        },
+                        {
+                            npc: "Thanks. Can I tell you a secret? My boss offered me a transfer to New York!",
+                            npcZh: "謝啦。我可以告訴你一個秘密嗎？我老闆問我要不要調職去紐約！",
+                            choices: [
+                                { text: "Are you pulling my leg?! That's incredible!", zh: "你在開我玩笑吧？！太不可思議了！", correct: true, feedback: "驚喜反應滿分！" },
+                                { text: "I wasn't born yesterday.", zh: "我又不是三歲小孩。", correct: false, feedback: "這句是懷疑對方在騙你時說的，語氣太兇囉。" },
+                                { text: "Chances are slim.", zh: "機率很渺茫。", correct: false, feedback: "老闆都主動提議了，說機率渺茫不太合適喔。" }
+                            ]
+                        },
+                        {
+                            npc: "Please keep it quiet for now!",
+                            npcZh: "拜託現在先幫我保密！",
+                            choices: [
+                                { text: "I swear I'll never tell anyone. I give you my word!", zh: "我發誓絕不會告訴任何人，我向你保證！", correct: true, feedback: "太棒了！你已經完整通關全套 9 大關卡、精通 230 句日常口語與美國俗語！" },
+                                { text: "It's out of the question.", zh: "免談，不可能。", correct: false, feedback: "拒絕幫朋友保密就太不夠意思啦！" },
+                                { text: "What's so funny?", zh: "有什麼好笑的？", correct: false, feedback: "朋友很認真拜託你保密，這句不適合喔。" }
+                            ]
+                        }
+                    ]
+                }
+            }
+        ];
+
+        // ==========================================
+        // 2. 狀態管理與本地記憶儲存 (LocalStorage)
+        // ==========================================
+        function safeJSON(key, fallback) {
+            try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch (e) { return fallback; }
+        }
+        function shuffle(arr) {
+            const a = arr.slice();
+            for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+            return a;
+        }
+        let toastTimer = null;
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            if (!t) return;
+            t.textContent = msg;
+            t.classList.remove('opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => t.classList.add('opacity-0'), 2400);
+        }
+        let sharedAudioCtx = null;
+        function getAudioCtx() {
+            const A = window.AudioContext || window.webkitAudioContext;
+            if (!A) return null;
+            if (!sharedAudioCtx) sharedAudioCtx = new A();
+            if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
+            return sharedAudioCtx;
+        }
+        let autoRetry = 0;
+
+        const hasSavedHistory = localStorage.getItem('eng_has_practiced') === 'true';
+        const savedLevelId = parseInt(localStorage.getItem('eng_current_level') || '1', 10) || 1;
+        const savedCardMap = safeJSON('eng_level_card_map', {});
+
+        const state = {
+            hasPracticed: hasSavedHistory,
+            viewMode: 'menu', // 'menu' (主畫面選單) | 'practice' (單一關卡練習)
+            currentLevelId: savedLevelId,
+            currentMode: 'flashcards', // 'flashcards' | 'quiz' | 'dialogue'
+            levelCardMap: savedCardMap, // 記憶每個關卡停留的句子索引
+            cardIndex: savedCardMap[String(savedLevelId)] || 0,
+            showChinese: localStorage.getItem('eng_show_zh') !== 'false',
+            speechRate: parseFloat(localStorage.getItem('eng_speech_rate') || '1.0'),
+            bookmarks: safeJSON('eng_bookmarks', []),
+            completedLevels: safeJSON('eng_completed', []),
+            passedShadowing: safeJSON('eng_passed_shadowing', []),
+            recall: localStorage.getItem('eng_recall') === 'true',
+            revealed: false,
+            quizSet: null,
+            quizSetLevel: null,
+            quizIndex: 0,
+            quizScore: 0,
+            quizAnswered: false,
+            selectedQuizOption: null,
+            dialogueStep: 0,
+            dialogueHistory: [],
+            dialogueCompleted: false,
+            isListeningSpeech: false
+        };
+
+        let sharedRecognition = null;
+
+        function saveLearningProgress() {
+            state.revealed = false;
+            state.hasPracticed = true;
+            state.levelCardMap[String(state.currentLevelId)] = state.cardIndex;
+            localStorage.setItem('eng_has_practiced', 'true');
+            localStorage.setItem('eng_current_level', String(state.currentLevelId));
+            localStorage.setItem('eng_level_card_map', JSON.stringify(state.levelCardMap));
+        }
+
+        // ==========================================
+        // 3. 語音朗讀 (TTS) 與純聲音回饋音效 (Web Audio API)
+        // ==========================================
+        let currentUtterance = null;
+        let preferredVoice = null;
+        let audioUnlocked = false;
+
+        function loadPreferredVoice() {
+            if (!('speechSynthesis' in window)) return;
+            const voices = window.speechSynthesis.getVoices();
+            if (!voices || voices.length === 0) return;
+            preferredVoice =
+                voices.find(v => v.lang === 'en-US' && (v.name.includes('Samantha') || v.name.includes('Google US English') || v.name.includes('Natural'))) ||
+                voices.find(v => v.lang === 'en-US') ||
+                voices.find(v => v.lang && v.lang.startsWith('en'));
+        }
+
+        if ('speechSynthesis' in window) {
+            loadPreferredVoice();
+            window.speechSynthesis.onvoiceschanged = loadPreferredVoice;
+        }
+
+        function unlockAudioForIOS() {
+            if (audioUnlocked) return;
+            audioUnlocked = true;
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (AudioCtx) {
+                    const ctx = getAudioCtx(); if (!ctx) return;
+                    if (ctx.state === 'suspended') ctx.resume();
+                }
+            } catch (e) {}
+        }
+        document.addEventListener('touchstart', unlockAudioForIOS, { once: true, passive: true });
+        document.addEventListener('click', unlockAudioForIOS, { once: true, passive: true });
+
+        function speakText(text, customRate = null) {
+            if (/[\u3400-\u9fff]/.test(text)) return;
+            if (!('speechSynthesis' in window)) return;
+            try {
+                if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+                    window.speechSynthesis.cancel();
+                }
+                if (!preferredVoice) loadPreferredVoice();
+
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                if (preferredVoice) utterance.voice = preferredVoice;
+                utterance.rate = customRate || state.speechRate;
+                utterance.pitch = 1.0;
+                utterance.volume = 1.0;
+
+                currentUtterance = utterance;
+                utterance.onend = () => { currentUtterance = null; };
+                utterance.onerror = () => { currentUtterance = null; };
+                window.speechSynthesis.speak(utterance);
+            } catch (e) {}
+        }
+
+        function toggleSpeechRate() {
+            state.speechRate = state.speechRate === 1.0 ? 0.75 : 1.0;
+            localStorage.setItem('eng_speech_rate', String(state.speechRate));
+            document.getElementById('speedLabel').textContent = state.speechRate === 1.0 ? '1.0x' : '0.75x';
+        }
+
+        // 念對時：明亮上揚歡呼和弦 + 清脆鼓掌拍手聲
+        function playSuccessChime() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = getAudioCtx(); if (!ctx) return;
+                if (ctx.state === 'suspended') ctx.resume();
+
+                const now = ctx.currentTime;
+
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+                    gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+                    gain.gain.exponentialRampToValueAtTime(0.32, now + idx * 0.08 + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.32);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now + idx * 0.08);
+                    osc.stop(now + idx * 0.08 + 0.35);
+                });
+
+                const bufferSize = Math.floor(ctx.sampleRate * 0.12);
+                const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                const output = noiseBuffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    output[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.025));
+                }
+
+                const clapTimes = [0.22, 0.32, 0.41, 0.50, 0.60, 0.72];
+                clapTimes.forEach((offset, idx) => {
+                    const noise = ctx.createBufferSource();
+                    noise.buffer = noiseBuffer;
+
+                    const filter = ctx.createBiquadFilter();
+                    filter.type = 'bandpass';
+                    filter.frequency.value = 1100 + (idx % 3) * 180;
+                    filter.Q.value = 1.4;
+
+                    const clapGain = ctx.createGain();
+                    const peak = 0.4 * (1 - idx * 0.1);
+                    clapGain.gain.setValueAtTime(Math.max(0.08, peak), now + offset);
+                    clapGain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.11);
+
+                    noise.connect(filter);
+                    filter.connect(clapGain);
+                    clapGain.connect(ctx.destination);
+                    noise.start(now + offset);
+                });
+            } catch (e) {}
+        }
+
+        // 念不對時：下行感嘆不良聲（兩段滑降音）
+        function playFailSadChime() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = getAudioCtx(); if (!ctx) return;
+                if (ctx.state === 'suspended') ctx.resume();
+
+                const now = ctx.currentTime;
+                const tones = [
+                    { start: 0.0, dur: 0.22, f1: 392.00, f2: 370.00 },
+                    { start: 0.24, dur: 0.45, f1: 311.13, f2: 246.94 }
+                ];
+
+                tones.forEach(t => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sawtooth';
+
+                    const filter = ctx.createBiquadFilter();
+                    filter.type = 'lowpass';
+                    filter.frequency.value = 950;
+
+                    osc.frequency.setValueAtTime(t.f1, now + t.start);
+                    osc.frequency.exponentialRampToValueAtTime(t.f2, now + t.start + t.dur);
+
+                    gain.gain.setValueAtTime(0.001, now + t.start);
+                    gain.gain.exponentialRampToValueAtTime(0.28, now + t.start + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + t.start + t.dur);
+
+                    osc.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now + t.start);
+                    osc.stop(now + t.start + t.dur + 0.02);
+                });
+            } catch (e) {}
+        }
+
+        // ==========================================
+        // 4. 視圖切換與關卡導覽渲染
+        // ==========================================
+        function getCurrentLevel() {
+            return CURRICULUM.find(l => l.id === state.currentLevelId) || CURRICULUM[0];
+        }
+
+        function renderLevelNav() {
+            const totalPhrasesCount = CURRICULUM.reduce((acc, l) => acc + l.phrases.length, 0);
+            const totalPassed = state.passedShadowing.length;
+            const totalLabel = document.getElementById('totalProgressLabel');
+            if (totalLabel) {
+                totalLabel.textContent = `總跟讀 ${totalPassed} / ${totalPhrasesCount}`;
+            }
+
+            // 渲染「繼續上次進度」快捷記憶卡（僅在有練習紀錄時顯示）
+            const resumeContainer = document.getElementById('resumeBannerContainer');
+            if (resumeContainer) {
+                if (!state.hasPracticed) {
+                    resumeContainer.innerHTML = '';
+                    resumeContainer.classList.add('hidden');
+                } else {
+                    resumeContainer.classList.remove('hidden');
+                    const lastLevel = CURRICULUM.find(l => l.id === state.currentLevelId) || CURRICULUM[0];
+                    const lastIdx = state.levelCardMap[String(lastLevel.id)] || 0;
+                    const safeIdx = Math.min(lastIdx, lastLevel.phrases.length - 1);
+                    const lastPhrase = lastLevel.phrases[safeIdx];
+
+                    resumeContainer.innerHTML = `
+                        <button onclick="selectLevel(${lastLevel.id})" class="w-full text-left p-3 rounded-2xl bg-gradient-to-r from-sage-600 to-sage-700 text-white shadow-sm hover:opacity-95 transition flex items-center justify-between gap-2.5 cursor-pointer">
+                            <div class="min-w-0">
+                                <div class="text-[11px] font-bold text-sage-100 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-clock-rotate-left"></i>
+                                    <span>上次練習進度 · ${lastLevel.levelTitle}（第 ${safeIdx + 1} / ${lastLevel.phrases.length} 句）</span>
+                                </div>
+                                <div class="text-sm sm:text-base font-extrabold truncate mt-0.5">${lastPhrase.en} <span class="text-xs font-normal text-sage-100">(${lastPhrase.zh})</span></div>
+                            </div>
+                            <span class="shrink-0 px-3 py-1.5 rounded-xl bg-white text-sage-700 text-xs font-extrabold shadow-2xs">
+                                繼續練習 <i class="fa-solid fa-play ml-1"></i>
+                            </span>
+                        </button>
+                    `;
+                }
+            }
+
+            // 渲染 9 個精巧緊湊關卡卡片
+            const container = document.getElementById('levelCards');
+            container.innerHTML = CURRICULUM.map(level => {
+                const isCompleted = state.completedLevels.includes(level.id);
+                const passedInLevel = level.phrases.filter(p => state.passedShadowing.includes(p.id)).length;
+                const savedPos = (state.levelCardMap[String(level.id)] || 0) + 1;
+
+                return `
+                    <button onclick="selectLevel(${level.id})" class="text-left p-3 rounded-2xl border border-cream-200 bg-white hover:border-sage-500 hover:shadow-sm transition-all flex flex-col justify-between cursor-pointer active:scale-98">
+                        <div>
+                            <div class="flex items-center justify-between gap-1 mb-1">
+                                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md ${level.badgeColor}">${level.levelTitle}</span>
+                                ${isCompleted
+                                    ? '<span class="text-[11px] font-bold text-sage-600"><i class="fa-solid fa-circle-check"></i> 通關</span>'
+                                    : `<span class="text-[11px] text-slate-400 font-semibold">跟讀 ${passedInLevel}/${level.phrases.length}</span>`
+                                }
+                            </div>
+                            <div class="font-bold text-slate-800 text-xs sm:text-sm leading-snug line-clamp-2 min-h-[2.5em] mt-1">${level.title}</div>
+                            <div class="text-[11px] text-slate-400 mt-1 flex items-center justify-between">
+                                <span>共 ${level.phrases.length} 句</span>
+                                <span class="text-warm-600 font-semibold">第 ${savedPos} 句</span>
+                            </div>
+                            <div class="h-1 rounded-full bg-cream-200 mt-2 overflow-hidden"><div class="h-full rounded-full ${isCompleted ? 'bg-emerald-500' : 'bg-sage-500'}" style="width:${isCompleted ? 100 : Math.round(passedInLevel / level.phrases.length * 100)}%"></div></div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectLevel(levelId) {
+            if (state.isListeningSpeech && sharedRecognition) {
+                try { sharedRecognition.stop(); } catch (e) {}
+            }
+            state.currentLevelId = levelId;
+            state.viewMode = 'practice';
+            const level = getCurrentLevel();
+            const savedIdx = state.levelCardMap[String(levelId)] || 0;
+            state.cardIndex = Math.min(savedIdx, level.phrases.length - 1);
+            state.quizIndex = 0;
+            state.quizSet = null;
+            state.quizScore = 0;
+            state.quizAnswered = false;
+            state.quizOrderFor = null;
+            state.selectedQuizOption = null;
+            state.dialogueStep = 0;
+            state.dialogueHistory = [];
+            state.dialogueCompleted = false;
+            state.isListeningSpeech = false;
+
+            saveLearningProgress();
+
+            document.getElementById('levelMenuSection').classList.add('hidden');
+            document.getElementById('practiceSection').classList.remove('hidden');
+            document.getElementById('activeLevelBadge').textContent = `${level.levelTitle}｜${level.title}`;
+
+            renderWorkspace();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function backToMenu() {
+            if (state.isListeningSpeech && sharedRecognition) {
+                try { sharedRecognition.stop(); } catch (e) {}
+            }
+            state.isListeningSpeech = false;
+            state.viewMode = 'menu';
+
+            document.getElementById('practiceSection').classList.add('hidden');
+            document.getElementById('levelMenuSection').classList.remove('hidden');
+            renderLevelNav();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function switchMode(mode) {
+            if (state.isListeningSpeech && sharedRecognition) {
+                try { sharedRecognition.stop(); } catch (e) {}
+            }
+            state.isListeningSpeech = false;
+            state.currentMode = mode;
+            document.querySelectorAll('.mode-tab').forEach(btn => {
+                btn.classList.remove('bg-white', 'text-slate-800', 'shadow-2xs');
+                btn.classList.add('text-slate-600');
+            });
+            const activeTab = document.getElementById(`tab-${mode}`);
+            if (activeTab) {
+                activeTab.classList.remove('text-slate-600');
+                activeTab.classList.add('bg-white', 'text-slate-800', 'shadow-2xs');
+            }
+            renderWorkspace();
+        }
+
+        function renderWorkspace() {
+            const workspace = document.getElementById('workspace');
+            if (state.currentMode === 'flashcards') {
+                renderFlashcards(workspace);
+            } else if (state.currentMode === 'quiz') {
+                renderQuiz(workspace);
+            } else if (state.currentMode === 'dialogue') {
+                renderDialogue(workspace);
+                const log = document.getElementById('chatLog');
+                if (log) log.scrollTop = log.scrollHeight;
+            }
+        }
+
+        // ==========================================
+        // 5. 模式一：精簡單畫面句型卡與純聲音跟讀互動
+        // ==========================================
+        function renderFlashcards(container) {
+            const level = getCurrentLevel();
+            const phrase = level.phrases[state.cardIndex];
+            const total = level.phrases.length;
+            const isBookmarked = state.bookmarks.includes(phrase.id);
+            const isPassed = state.passedShadowing.includes(phrase.id);
+            const hideEn = state.recall && !state.revealed;
+
+            const jumpOptions = level.phrases.map((p, idx) => {
+                const doneMark = state.passedShadowing.includes(p.id) ? '✓ ' : '';
+                return `<option value="${idx}" ${idx === state.cardIndex ? 'selected' : ''}>${idx + 1}. ${doneMark}${p.en}</option>`;
+            }).join('');
+
+            container.innerHTML = `
+                <div class="bg-white rounded-3xl border border-cream-200 p-3.5 sm:p-6 shadow-xs">
+                    <div class="h-1 rounded-full bg-cream-200 mb-3 overflow-hidden"><div class="h-full rounded-full bg-sage-500 transition-all" style="width:${(state.cardIndex + 1) / total * 100}%"></div></div>
+                    <!-- 頂部快速跳句選單與中文開關 -->
+                    <div class="flex items-center justify-between gap-2 mb-2.5">
+                        <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                            <span class="text-xs font-extrabold text-warm-600 bg-warm-100 px-2 py-1 rounded-lg shrink-0">${state.cardIndex + 1}/${total}</span>
+                            <select onchange="jumpToCard(this.value)" class="text-xs font-semibold text-slate-700 bg-cream-50 border border-cream-200 rounded-lg px-2 py-1 min-w-0 flex-1 max-w-[230px] cursor-pointer focus:outline-hidden">
+                                ${jumpOptions}
+                            </select>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0"><button onclick="toggleRecall()" aria-pressed="${state.recall}" title="回想模式：先看中文，自己說出英文再核對" class="text-xs font-bold px-2.5 py-1 rounded-lg ${state.recall ? 'bg-warm-100 text-warm-600' : 'bg-slate-100 text-slate-500'} transition cursor-pointer"><i class="fa-solid fa-brain mr-1"></i>回想</button><button onclick="toggleChineseHint()" class="text-xs font-bold px-2.5 py-1 rounded-lg ${state.showChinese ? 'bg-sage-100 text-sage-700' : 'bg-slate-100 text-slate-500'} transition cursor-pointer shrink-0">
+                            <i class="fa-solid ${state.showChinese ? 'fa-eye' : 'fa-eye-slash'} mr-1"></i>中文
+                        </button></div>
+                    </div>
+
+                    <!-- 主句型展示卡片（極度精簡高度，單畫面完整呈現） -->
+                    <div class="relative rounded-2xl bg-gradient-to-br from-cream-50 to-white border-2 ${isPassed ? 'border-emerald-300' : 'border-cream-200'} px-4 py-9 sm:p-14 text-center flex flex-col items-center justify-center">
+                        <!-- 左上角跟讀過關徽章 -->
+                        <div class="absolute top-2.5 left-3">
+                            ${isPassed
+                                ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold"><i class="fa-solid fa-circle-check"></i> 已過關</span>'
+                                : '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-400 text-[11px] font-semibold">待跟讀</span>'
+                            }
+                        </div>
+
+                        <!-- 右上角收藏按鈕 -->
+                        <button onclick="toggleBookmark('${phrase.id}')" class="absolute top-2.5 right-3 w-8 h-8 rounded-full ${isBookmarked ? 'bg-warm-500 text-white' : 'bg-slate-100 text-slate-400 hover:text-warm-500'} flex items-center justify-center transition cursor-pointer" title="加入重點複習本" aria-label="加入重點複習本" aria-pressed="${isBookmarked}">
+                            <i class="fa-solid fa-bookmark text-xs"></i>
+                        </button>
+
+                        <!-- 英文主句 -->
+                        ${hideEn ? `<button onclick="revealCard()" class="mt-6 mb-2 px-6 py-4 rounded-2xl border-2 border-dashed border-sage-200 text-sage-600 font-bold text-sm hover:bg-sage-50 cursor-pointer"><i class="fa-solid fa-hand-pointer mr-1.5"></i>先試著說出英文，再點這裡看答案</button>` : `<h3 class="font-display text-3xl sm:text-5xl font-bold text-sage-700 tracking-tight leading-tight mt-6 mb-2 break-words">${phrase.en}</h3>`}
+
+                        <!-- 音標 -->
+                        ${hideEn ? '<div class="mb-3"></div>' : `<div class="inline-block px-2.5 py-0.5 rounded-full bg-cream-100 text-slate-500 text-sm ipa mb-3">${phrase.phonetic}</div>`}
+
+                        <!-- 中文意思 -->
+                        <div class="min-h-[26px] flex items-center justify-center">
+                            ${(state.showChinese || hideEn) ? `<p class="text-lg sm:text-2xl font-bold text-slate-700">${phrase.zh}</p>`
+                                : `<p class="text-xs text-slate-400 italic">（中文已隱藏）</p>`
+                            }
+                        </div>
+
+                        <!-- 三鍵並排純聲音互動區 -->
+                        <div class="mt-4 grid grid-cols-3 gap-2 w-full max-w-md">
+                            <button onclick="speakText('${phrase.en.replace(/'/g, "\\'")}')" class="flex items-center justify-center gap-1.5 px-2 py-2.5 sm:py-3 rounded-xl bg-warm-500 hover:bg-warm-600 text-white font-bold text-xs sm:text-sm shadow-xs transition active:scale-95 cursor-pointer">
+                                <i class="fa-solid fa-volume-high"></i> 聽發音
+                            </button>
+                            <button onclick="speakText('${phrase.en.replace(/'/g, "\\'")}', 0.72)" class="flex items-center justify-center gap-1.5 px-2 py-2.5 sm:py-3 rounded-xl bg-warm-100 hover:bg-warm-200 text-warm-600 font-bold text-xs sm:text-sm transition active:scale-95 cursor-pointer">
+                                <i class="fa-solid fa-ear-listen"></i> 慢速聽
+                            </button>
+                            <button id="micBtn" onclick="startSpeechCheck()" class="flex items-center justify-center gap-1.5 px-2 py-2.5 sm:py-3 rounded-xl ${state.isListeningSpeech ? 'bg-red-500 text-white recording-pulse' : 'bg-sage-600 hover:bg-sage-700 text-white'} font-bold text-xs sm:text-sm shadow-xs transition active:scale-95 cursor-pointer">
+                                <i class="fa-solid ${state.isListeningSpeech ? 'fa-microphone-lines' : 'fa-microphone'}"></i> ${state.isListeningSpeech ? '聆聽中' : '跟讀'}
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 上一句 / 下一句導覽按鈕 -->
+                    <div class="flex items-center justify-between gap-2.5 mt-3">
+                        <button onclick="prevCard()" ${state.cardIndex === 0 ? 'disabled' : ''} class="flex-1 py-2.5 px-4 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-sm hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer shadow-2xs">
+                            <i class="fa-solid fa-arrow-left mr-1.5"></i> 上一句
+                        </button>
+                        <button onclick="nextCard()" ${state.cardIndex === total - 1 ? 'disabled' : ''} class="flex-1 py-2.5 px-4 rounded-xl bg-slate-800 text-white font-bold text-sm hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer shadow-2xs">
+                            下一句 <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                        </button>
+                    </div>
+
+                    <!-- 用法小貼士 + 對話示範 -->
+                    <div class="mt-3 bg-sage-50 border border-sage-100 rounded-xl p-2.5 flex items-start gap-2 text-left">
+                        <i class="fa-solid fa-lightbulb text-sage-600 text-xs mt-0.5 shrink-0"></i>
+                        <div class="text-xs text-slate-600 leading-relaxed">${phrase.tip}</div>
+                    </div>
+                    ${hideEn ? '' : `
+                    <div class="mt-3 rounded-xl border border-cream-200 bg-white p-3">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-[11px] font-bold text-slate-400">實際對話長這樣</span>
+                            <button onclick="speakPair('${phrase.en.replace(/'/g, "\\'")}', '${phrase.reply.replace(/'/g, "\\'")}')" class="text-[11px] font-bold text-sage-600 hover:text-sage-700 cursor-pointer"><i class="fa-solid fa-play mr-1"></i>聽整段對話</button>
+                        </div>
+                        <div class="flex flex-col items-start mb-1.5"><div class="max-w-[85%] rounded-2xl rounded-tl-xs bg-cream-100 px-3 py-1.5 text-sm font-semibold text-slate-700">${phrase.en}</div></div>
+                        <div class="flex flex-col items-end"><div class="max-w-[85%] rounded-2xl rounded-tr-xs bg-sage-600 px-3 py-1.5 text-sm font-semibold text-white">${phrase.reply}</div></div>
+                    </div>`}
+                </div>
+            `;
+        }
+
+        function jumpToCard(idx) {
+            if (state.isListeningSpeech && sharedRecognition) {
+                try { sharedRecognition.stop(); } catch (e) {}
+            }
+            state.isListeningSpeech = false;
+            state.cardIndex = parseInt(idx, 10);
+            saveLearningProgress();
+            renderWorkspace();
+        }
+
+        function prevCard() {
+            if (state.cardIndex > 0) {
+                if (state.isListeningSpeech && sharedRecognition) {
+                    try { sharedRecognition.stop(); } catch (e) {}
+                }
+                state.isListeningSpeech = false;
+                state.cardIndex--;
+                saveLearningProgress();
+                renderWorkspace();
+            }
+        }
+
+        function nextCard() {
+            const level = getCurrentLevel();
+            if (state.cardIndex < level.phrases.length - 1) {
+                if (state.isListeningSpeech && sharedRecognition) {
+                    try { sharedRecognition.stop(); } catch (e) {}
+                }
+                state.isListeningSpeech = false;
+                state.cardIndex++;
+                saveLearningProgress();
+                renderWorkspace();
+            }
+        }
+
+        function toggleRecall() {
+            state.recall = !state.recall;
+            state.revealed = false;
+            localStorage.setItem('eng_recall', String(state.recall));
+            renderWorkspace();
+        }
+
+        function revealCard() {
+            state.revealed = true;
+            renderWorkspace();
+        }
+
+        // 連續朗讀「你說 → 對方回」
+        function speakPair(a, b) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            [a, b].forEach(t => {
+                const u = new SpeechSynthesisUtterance(t);
+                u.lang = 'en-US';
+                if (preferredVoice) u.voice = preferredVoice;
+                u.rate = state.speechRate;
+                window.speechSynthesis.speak(u);
+            });
+        }
+
+        function toggleChineseHint() {
+            state.showChinese = !state.showChinese;
+            localStorage.setItem('eng_show_zh', String(state.showChinese));
+            renderWorkspace();
+        }
+
+        function startSpeechCheck(isAuto = false) {
+            if (!isAuto) autoRetry = 0;
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                showToast('此瀏覽器不支援語音辨識，建議使用 Chrome 或 Safari');
+                playFailSadChime();
+                return;
+            }
+
+            if (state.isListeningSpeech && sharedRecognition) {
+                try { sharedRecognition.stop(); } catch (e) {}
+                return;
+            }
+
+            const level = getCurrentLevel();
+            const targetPhrase = level.phrases[state.cardIndex];
+
+            if (!sharedRecognition) {
+                sharedRecognition = new SpeechRecognition();
+                sharedRecognition.lang = 'en-US';
+                sharedRecognition.interimResults = false;
+                sharedRecognition.maxAlternatives = 3;
+            }
+
+            sharedRecognition.onstart = () => {
+                state.isListeningSpeech = true;
+                renderWorkspace();
+            };
+
+            sharedRecognition.onresult = (event) => {
+                const transcripts = Array.from(event.results[0]).map(r => r.transcript.trim());
+                const maxSim = Math.max(...transcripts.map(t => calculateSimilarity(targetPhrase.en, t)));
+
+                state.isListeningSpeech = false;
+
+                if (maxSim >= 0.65) {
+                    state.revealed = true;
+                    if (!state.passedShadowing.includes(targetPhrase.id)) {
+                        state.passedShadowing.push(targetPhrase.id);
+                        localStorage.setItem('eng_passed_shadowing', JSON.stringify(state.passedShadowing));
+                    }
+                    playSuccessChime();
+                    renderWorkspace();
+                } else {
+                    playFailSadChime();
+                    renderWorkspace();
+                    setTimeout(() => {
+                        if (!state.isListeningSpeech && state.viewMode === 'practice' && state.currentMode === 'flashcards' && autoRetry++ < 2) {
+                            startSpeechCheck(true);
+                        }
+                    }, 750);
+                }
+            };
+
+            sharedRecognition.onerror = (event) => {
+                state.isListeningSpeech = false;
+                if (event.error === 'no-speech') {
+                    playFailSadChime();
+                    renderWorkspace();
+                    setTimeout(() => {
+                        if (!state.isListeningSpeech && state.viewMode === 'practice' && state.currentMode === 'flashcards' && autoRetry++ < 2) {
+                            startSpeechCheck(true);
+                        }
+                    }, 750);
+                } else {
+                    renderWorkspace();
+                }
+            };
+
+            sharedRecognition.onend = () => {
+                if (state.isListeningSpeech) {
+                    state.isListeningSpeech = false;
+                    renderWorkspace();
+                }
+            };
+
+            try {
+                sharedRecognition.start();
+            } catch (err) {
+                state.isListeningSpeech = false;
+                renderWorkspace();
+            }
+        }
+
+        function calculateSimilarity(s1, s2) {
+            const clean = str => str.toLowerCase().replace(/[^a-z0-9\s]/g, '').trim();
+            const a = clean(s1);
+            const b = clean(s2);
+            if (!a || !b) return 0;
+            if (a === b) return 1;
+            const wordsA = a.split(/\s+/);
+            const wordsB = b.split(/\s+/);
+            let match = 0;
+            wordsA.forEach(w => {
+                if (wordsB.includes(w)) match++;
+            });
+            return match / Math.max(wordsA.length, wordsB.length);
+        }
+
+        // ==========================================
+        // 6. 模式二：互動聽力與情境選擇題測驗
+        // ==========================================
+        function buildGeneratedQuizzes(level) {
+            return shuffle(level.phrases).slice(0, 5).map((p, i) => {
+                const listen = i % 2 === 0;
+                const ds = shuffle(level.phrases.filter(x => x.id !== p.id && x.zh !== p.zh && x.en !== p.en)).slice(0, 2);
+                return {
+                    question: listen ? '聽聽看，這句英文是什麼意思？' : `「${p.zh}」用英文怎麼說？`,
+                    audio: listen ? p.en : null,
+                    options: [listen ? p.zh : p.en, ...ds.map(d => listen ? d.zh : d.en)],
+                    answer: 0,
+                    explanation: `${p.en}（${p.zh}）— ${p.tip}`
+                };
+            });
+        }
+
+        function getQuizzes(level) {
+            if (!state.quizSet || state.quizSetLevel !== level.id) {
+                state.quizSet = level.quizzes.concat(buildGeneratedQuizzes(level));
+                state.quizSetLevel = level.id;
+            }
+            return state.quizSet;
+        }
+
+        function renderQuiz(container) {
+            const level = getCurrentLevel();
+            const quizzes = getQuizzes(level);
+
+            if (state.quizIndex >= quizzes.length) {
+                const passed = state.quizScore >= Math.ceil(quizzes.length * 0.6);
+                if (passed) markLevelCompleted(level.id);
+
+                container.innerHTML = `
+                    <div class="bg-white rounded-3xl border border-cream-200 p-6 text-center shadow-xs">
+                        <div class="w-16 h-16 rounded-full ${passed ? 'bg-sage-100 text-sage-600' : 'bg-amber-100 text-amber-600'} flex items-center justify-center text-2xl mx-auto mb-3">
+                            <i class="fa-solid ${passed ? 'fa-trophy' : 'fa-rotate-right'}"></i>
+                        </div>
+                        <h3 class="text-xl font-extrabold text-slate-800 mb-1">
+                            ${passed ? '太棒了！測驗通過' : '差一點點，再試一次吧！'}
+                        </h3>
+                        <p class="text-slate-500 text-sm mb-5">
+                            你在 ${level.levelTitle} 答對了 <span class="font-extrabold text-warm-600">${state.quizScore} / ${quizzes.length}</span> 題
+                        </p>
+                        <div class="flex flex-wrap justify-center gap-2.5">
+                            <button onclick="resetQuiz()" class="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-50 cursor-pointer">
+                                重新測驗
+                            </button>
+                            <button onclick="switchMode('dialogue')" class="px-5 py-2.5 rounded-xl bg-warm-500 text-white font-bold text-sm hover:bg-warm-600 shadow-xs cursor-pointer">
+                                前往情境對話 <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            const q = quizzes[state.quizIndex];
+            if (!state.quizOrder || state.quizOrderFor !== state.quizIndex) {
+                state.quizOrder = shuffle(q.options.map((_, i) => i));
+                state.quizOrderFor = state.quizIndex;
+            }
+
+            container.innerHTML = `
+                <div class="bg-white rounded-3xl border border-cream-200 p-4 sm:p-6 shadow-xs">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold text-sage-600 bg-sage-50 px-2.5 py-1 rounded-lg">測驗第 ${state.quizIndex + 1} / ${quizzes.length} 題</span>
+                        <span class="text-xs font-semibold text-slate-400">得分：${state.quizScore}</span>
+                    </div>
+
+                    <h3 class="text-base sm:text-lg font-bold text-slate-800 leading-relaxed mb-4">
+                        ${q.question}
+                    </h3>
+                    ${q.audio ? `<div class="flex gap-2 mb-4">
+                        <button onclick="speakText('${q.audio.replace(/'/g, "\\'")}')" class="px-4 py-2 rounded-xl bg-warm-500 hover:bg-warm-600 text-white text-sm font-bold cursor-pointer"><i class="fa-solid fa-volume-high mr-1.5"></i>再聽一次</button>
+                        <button onclick="speakText('${q.audio.replace(/'/g, "\\'")}', 0.72)" class="px-4 py-2 rounded-xl bg-warm-100 hover:bg-warm-200 text-warm-600 text-sm font-bold cursor-pointer"><i class="fa-solid fa-ear-listen mr-1.5"></i>慢速</button>
+                    </div>` : ''}
+
+                    <div class="space-y-2.5">
+                        ${state.quizOrder.map((idx, pos) => {
+                            const opt = q.options[idx];
+                            let btnClass = "border-slate-200 bg-white hover:border-warm-500 text-slate-800";
+                            let iconHtml = `<span class="w-6 h-6 rounded-full bg-cream-100 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0">${String.fromCharCode(65 + pos)}</span>`;
+
+                            if (state.quizAnswered) {
+                                if (idx === q.answer) {
+                                    btnClass = "border-emerald-500 bg-emerald-50 text-emerald-900";
+                                    iconHtml = `<i class="fa-solid fa-circle-check text-emerald-600 text-lg shrink-0"></i>`;
+                                } else if (idx === state.selectedQuizOption) {
+                                    btnClass = "border-rose-400 bg-rose-50 text-rose-900";
+                                    iconHtml = `<i class="fa-solid fa-circle-xmark text-rose-500 text-lg shrink-0"></i>`;
+                                } else {
+                                    btnClass = "border-slate-100 bg-slate-50 text-slate-400 opacity-60";
+                                }
+                            }
+
+                            return `
+                                <button onclick="answerQuiz(${idx})" ${state.quizAnswered ? 'disabled' : ''} class="w-full text-left p-3.5 rounded-2xl border-2 ${btnClass} transition flex items-center justify-between gap-2 cursor-pointer">
+                                    <div class="flex items-center gap-2.5">
+                                        ${iconHtml}
+                                        <span class="font-bold text-sm sm:text-base">${opt}</span>
+                                    </div>
+                                    <span style="${/[\u3400-\u9fff]/.test(opt) ? 'display:none' : ''}" onclick="event.stopPropagation(); speakText('${opt.replace(/'/g, "\\'")}')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-warm-100 text-slate-600 hover:text-warm-600 flex items-center justify-center shrink-0" title="聽發音">
+                                        <i class="fa-solid fa-volume-high text-xs"></i>
+                                    </span>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    ${state.quizAnswered ? `
+                        <div class="mt-4 p-3.5 rounded-2xl bg-cream-100 border border-cream-200 text-xs sm:text-sm text-slate-700">
+                            <div class="font-bold text-slate-900 mb-0.5"><i class="fa-solid fa-circle-info text-warm-500 mr-1"></i> 解析：</div>
+                            ${q.explanation}
+                        </div>
+                        <div class="mt-4 flex justify-end">
+                            <button onclick="nextQuizQuestion()" class="px-5 py-2.5 rounded-xl bg-slate-800 text-white font-bold text-sm hover:bg-slate-700 cursor-pointer">
+                                ${state.quizIndex === quizzes.length - 1 ? '查看成績' : '下一題'} <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+            if (q.audio && !state.quizAnswered) setTimeout(() => speakText(q.audio), 300);
+        }
+
+        function answerQuiz(optionIdx) {
+            if (state.quizAnswered) return;
+            const level = getCurrentLevel();
+            const q = getQuizzes(level)[state.quizIndex];
+            state.quizAnswered = true;
+            state.selectedQuizOption = optionIdx;
+            speakText(q.audio || q.options[optionIdx]);
+
+            if (optionIdx === q.answer) {
+                state.quizScore++;
+                playSuccessChime();
+            } else {
+                playFailSadChime();
+            }
+            renderWorkspace();
+        }
+
+        function nextQuizQuestion() {
+            state.quizIndex++;
+            state.quizAnswered = false;
+            state.quizOrderFor = null;
+            state.selectedQuizOption = null;
+            renderWorkspace();
+        }
+
+        function resetQuiz() {
+            state.quizIndex = 0;
+            state.quizSet = null;
+            state.quizScore = 0;
+            state.quizAnswered = false;
+            state.quizOrderFor = null;
+            state.selectedQuizOption = null;
+            renderWorkspace();
+        }
+
+        // ==========================================
+        // 7. 模式三：模擬真實生活情境對話互動
+        // ==========================================
+        function renderDialogue(container) {
+            const level = getCurrentLevel();
+            const dlg = level.dialogue;
+            const currentStepObj = dlg.steps[state.dialogueStep];
+
+            if (state.dialogueCompleted) {
+                markLevelCompleted(level.id);
+            }
+
+            container.innerHTML = `
+                <div class="bg-white rounded-3xl border border-cream-200 overflow-hidden shadow-xs flex flex-col">
+                    <div class="bg-sage-600 text-white px-4 py-3 flex items-center justify-between">
+                        <div>
+                            <div class="text-[11px] text-sage-100 font-semibold">角色扮演實戰</div>
+                            <h3 class="font-bold text-sm sm:text-base">${dlg.title}</h3>
+                        </div>
+                        <button onclick="resetDialogue()" class="text-xs bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-lg font-semibold transition cursor-pointer">
+                            <i class="fa-solid fa-rotate-left mr-1"></i> 重來
+                        </button>
+                    </div>
+
+                    <div class="p-3.5 sm:p-5 space-y-3 bg-cream-50/70 max-h-[340px] overflow-y-auto" id="chatLog">
+                        ${state.dialogueHistory.map(item => `
+                            <div class="flex flex-col ${item.sender === 'user' ? 'items-end' : 'items-start'}">
+                                <span class="text-[11px] text-slate-400 mb-0.5 px-1">${item.sender === 'user' ? '你 (You)' : dlg.partnerName}</span>
+                                <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 shadow-2xs ${item.sender === 'user' ? 'bg-warm-500 text-white rounded-tr-xs' : 'bg-white border border-cream-200 text-slate-800 rounded-tl-xs'}">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <p class="font-bold text-sm sm:text-base">${item.en}</p>
+                                        <button onclick="speakText('${item.en.replace(/'/g, "\\'")}')" class="w-6 h-6 rounded-full ${item.sender === 'user' ? 'bg-white/20 text-white' : 'bg-cream-100 text-slate-600'} flex items-center justify-center shrink-0 cursor-pointer">
+                                            <i class="fa-solid fa-volume-high text-[10px]"></i>
+                                        </button>
+                                    </div>
+                                    <p class="text-xs mt-0.5 ${item.sender === 'user' ? 'text-warm-100' : 'text-slate-500'}">${item.zh}</p>
+                                </div>
+                                ${item.feedback ? `<span class="text-xs text-emerald-700 font-semibold mt-1 px-1"><i class="fa-solid fa-sparkles mr-1"></i>${item.feedback}</span>` : ''}
+                            </div>
+                        `).join('')}
+
+                        ${!state.dialogueCompleted && currentStepObj ? `
+                            <div class="flex flex-col items-start">
+                                <span class="text-[11px] text-slate-400 mb-0.5 px-1">${dlg.partnerName}</span>
+                                <div class="max-w-[85%] rounded-2xl rounded-tl-xs px-3.5 py-2.5 bg-white border-2 border-sage-200 text-slate-800 shadow-xs">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <p class="font-bold text-sm sm:text-base">${currentStepObj.npc}</p>
+                                        <button onclick="speakText('${currentStepObj.npc.replace(/'/g, "\\'")}')" class="w-7 h-7 rounded-full bg-sage-100 text-sage-700 flex items-center justify-center shrink-0 cursor-pointer">
+                                            <i class="fa-solid fa-volume-high text-xs"></i>
+                                        </button>
+                                    </div>
+                                    <p class="text-xs text-slate-500 mt-0.5">${currentStepObj.npcZh}</p>
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <div class="p-3.5 sm:p-5 bg-white border-t border-cream-200">
+                        ${state.dialogueCompleted ? `
+                            <div class="text-center py-1">
+                                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold mb-2">
+                                    <i class="fa-solid fa-award"></i> 恭喜完成本關卡實戰對話！
+                                </div>
+                                <div class="flex flex-wrap justify-center gap-2.5 mt-1">
+                                    <button onclick="backToMenu()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 text-xs sm:text-sm font-bold hover:bg-slate-50 cursor-pointer">
+                                        返回關卡選單
+                                    </button>
+                                    ${state.currentLevelId < CURRICULUM.length ? `
+                                        <button onclick="selectLevel(${state.currentLevelId + 1})" class="px-5 py-2 rounded-xl bg-sage-600 text-white text-xs sm:text-sm font-bold hover:bg-sage-700 shadow-xs cursor-pointer">
+                                            挑戰下一關 Level ${state.currentLevelId + 1} <i class="fa-solid fa-arrow-right ml-1"></i>
+                                        </button>
+                                    ` : `
+                                        <button onclick="selectLevel(1)" class="px-5 py-2 rounded-xl bg-warm-500 text-white text-xs sm:text-sm font-bold hover:bg-warm-600 shadow-xs cursor-pointer">
+                                            全部通關！回到 Level 1
+                                        </button>
+                                    `}
+                                </div>
+                            </div>
+                        ` : `
+                            <div class="text-xs font-bold text-slate-500 mb-2">請選擇最自然得體的英文回應：</div>
+                            <div id="dialogueFeedbackBanner" class="hidden mb-2.5 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
+                            <div class="space-y-2">
+                                ${currentStepObj.choices.map((choice, idx) => `
+                                    <button onclick="handleDialogueChoice(${idx})" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-warm-500 hover:bg-warm-100/30 transition flex items-center justify-between gap-2 cursor-pointer">
+                                        <div>
+                                            <div class="font-bold text-slate-800 text-xs sm:text-sm">${choice.text}</div>
+                                            <div class="text-[11px] text-slate-500 mt-0.5">${choice.zh}</div>
+                                        </div>
+                                        <i class="fa-solid fa-paper-plane text-slate-300 text-xs"></i>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        `}
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleDialogueChoice(choiceIdx) {
+            const level = getCurrentLevel();
+            const dlg = level.dialogue;
+            const stepObj = dlg.steps[state.dialogueStep];
+            const chosen = stepObj.choices[choiceIdx];
+
+            if (!chosen.correct) {
+                playFailSadChime();
+                const banner = document.getElementById('dialogueFeedbackBanner');
+                if (banner) {
+                    banner.innerHTML = `<i class="fa-solid fa-circle-exclamation mr-1"></i> ${chosen.feedback}`;
+                    banner.classList.remove('hidden');
+                }
+                return;
+            }
+
+            playSuccessChime();
+            speakText(chosen.text);
+            state.dialogueHistory.push({ sender: 'npc', en: stepObj.npc, zh: stepObj.npcZh });
+            state.dialogueHistory.push({ sender: 'user', en: chosen.text, zh: chosen.zh, feedback: chosen.feedback });
+
+            if (state.dialogueStep < dlg.steps.length - 1) {
+                state.dialogueStep++;
+            } else {
+                state.dialogueCompleted = true;
+            }
+            renderWorkspace();
+        }
+
+        function resetDialogue() {
+            state.dialogueStep = 0;
+            state.dialogueHistory = [];
+            state.dialogueCompleted = false;
+            renderWorkspace();
+        }
+
+        // ==========================================
+        // 8. 收藏單字本與進度管理
+        // ==========================================
+        function toggleBookmark(phraseId) {
+            const index = state.bookmarks.indexOf(phraseId);
+            if (index === -1) {
+                state.bookmarks.push(phraseId);
+            } else {
+                state.bookmarks.splice(index, 1);
+            }
+            localStorage.setItem('eng_bookmarks', JSON.stringify(state.bookmarks));
+            updateBookmarkCount();
+            renderWorkspace();
+        }
+
+        function updateBookmarkCount() {
+            document.getElementById('bookmarkCount').textContent = state.bookmarks.length;
+        }
+
+        function markLevelCompleted(levelId) {
+            if (!state.completedLevels.includes(levelId)) {
+                state.completedLevels.push(levelId);
+                localStorage.setItem('eng_completed', JSON.stringify(state.completedLevels));
+                renderLevelNav();
+            }
+        }
+
+        function resetAllProgress() {
+            if (!confirm('確定要重置所有學習進度嗎？此動作無法復原。')) return;
+            localStorage.removeItem('eng_has_practiced');
+            localStorage.removeItem('eng_current_level');
+            localStorage.removeItem('eng_level_card_map');
+            localStorage.removeItem('eng_completed');
+            localStorage.removeItem('eng_passed_shadowing');
+            state.hasPracticed = false;
+            state.currentLevelId = 1;
+            state.levelCardMap = {};
+            state.cardIndex = 0;
+            state.completedLevels = [];
+            state.passedShadowing = [];
+            closeBookmarksModal();
+            backToMenu();
+        }
+
+        function openBookmarksModal() {
+            const modal = document.getElementById('bookmarksModal');
+            const list = document.getElementById('bookmarksList');
+
+            const allPhrases = CURRICULUM.flatMap(l => l.phrases);
+            const savedItems = allPhrases.filter(p => state.bookmarks.includes(p.id));
+
+            if (savedItems.length === 0) {
+                list.innerHTML = `
+                    <div class="text-center py-8 text-slate-400">
+                        <i class="fa-regular fa-bookmark text-3xl mb-2 block"></i>
+                        <p class="text-xs sm:text-sm font-medium">目前還沒有收藏任何句子喔！<br>在句型學習卡右上角點擊書籤即可加入。</p>
+                    </div>
+                `;
+            } else {
+                list.innerHTML = savedItems.map(item => `
+                    <div class="p-3 rounded-2xl border border-cream-200 bg-cream-50/50 flex items-center justify-between gap-2.5">
+                        <div>
+                            <div class="font-bold text-slate-800 text-sm">${item.en}</div>
+                            <div class="text-xs text-sage-700 font-medium">${item.zh}</div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="speakText('${item.en.replace(/'/g, "\\'")}')" class="w-8 h-8 rounded-xl bg-warm-500 text-white flex items-center justify-center hover:bg-warm-600 cursor-pointer">
+                                <i class="fa-solid fa-volume-high text-xs"></i>
+                            </button>
+                            <button onclick="toggleBookmark('${item.id}'); openBookmarksModal();" class="w-8 h-8 rounded-xl bg-slate-200 text-slate-600 flex items-center justify-center hover:bg-rose-100 hover:text-rose-600 cursor-pointer" title="移除">
+                                <i class="fa-solid fa-trash text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeBookmarksModal() {
+            const modal = document.getElementById('bookmarksModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // 鍵盤操作：← → 切換句子、空白鍵聽發音、Esc 關閉視窗
+        document.addEventListener('keydown', e => {
+            const modal = document.getElementById('bookmarksModal');
+            const modalOpen = !modal.classList.contains('hidden');
+            if (e.key === 'Escape' && modalOpen) { closeBookmarksModal(); return; }
+            if (modalOpen || state.viewMode !== 'practice' || state.currentMode !== 'flashcards') return;
+            const tag = document.activeElement ? document.activeElement.tagName : '';
+            if (['SELECT', 'INPUT', 'TEXTAREA'].includes(tag)) return;
+            if (e.key === 'ArrowRight') nextCard();
+            else if (e.key === 'ArrowLeft') prevCard();
+            else if (e.key === ' ' && tag !== 'BUTTON') { e.preventDefault(); speakText(getCurrentLevel().phrases[state.cardIndex].en); }
+        });
+
+        // 初始化應用程式
+        window.onload = function () {
+            document.getElementById('speedLabel').textContent = state.speechRate === 1.0 ? '1.0x' : '0.75x';
+            updateBookmarkCount();
+            renderLevelNav();
+        };
+    </script>
+</body>
+</html>
