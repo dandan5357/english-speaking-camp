@@ -1352,17 +1352,36 @@
             renderWorkspace();
         }
 
-        // 連續朗讀「你說 → 對方回」
+        // 連續朗讀「你說 → 對方回」（相容手機：不一次排兩段，改為第一句唸完再接第二句）
+        let pairToken = 0;
+        let pairRefs = [];
         function speakPair(a, b) {
-            if (!('speechSynthesis' in window)) return;
-            window.speechSynthesis.cancel();
-            [a, b].forEach(t => {
-                const u = new SpeechSynthesisUtterance(t);
-                u.lang = 'en-US';
-                if (preferredVoice) u.voice = preferredVoice;
-                u.rate = state.speechRate;
-                window.speechSynthesis.speak(u);
-            });
+            if (!('speechSynthesis' in window)) { showToast('此瀏覽器不支援語音朗讀'); return; }
+            const synth = window.speechSynthesis;
+            const token = ++pairToken;
+            try {
+                if (synth.speaking || synth.pending) synth.cancel();
+                if (!preferredVoice) loadPreferredVoice();
+                const make = t => {
+                    const u = new SpeechSynthesisUtterance(t);
+                    u.lang = 'en-US';
+                    if (preferredVoice) u.voice = preferredVoice;
+                    u.rate = state.speechRate;
+                    return u;
+                };
+                const u1 = make(a), u2 = make(b);
+                pairRefs = [u1, u2]; // 保留參照，避免手機瀏覽器提前回收而中斷
+                let next = false;
+                const playSecond = () => {
+                    if (next || token !== pairToken) return;
+                    next = true;
+                    setTimeout(() => { if (token === pairToken) { try { synth.speak(u2); } catch (e) {} } }, 350);
+                };
+                u1.onend = playSecond;
+                u1.onerror = playSecond;
+                synth.speak(u1); // 第一句在點擊當下立即播放（iOS 需要）
+                setTimeout(playSecond, Math.max(2500, a.length * 160)); // 保底：onend 沒觸發時仍會接著唸
+            } catch (e) {}
         }
 
         function toggleChineseHint() {
